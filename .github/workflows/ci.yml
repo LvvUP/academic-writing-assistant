@@ -28,6 +28,8 @@ jobs:
         include:
           - os: macos-15
             python: "3.12"
+          - os: ubuntu-22.04
+            python: "3.14"
     defaults:
       run:
         shell: bash

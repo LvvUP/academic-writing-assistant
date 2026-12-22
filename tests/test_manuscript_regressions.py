@@ -447,9 +447,15 @@ def test_ai_cliches_quiet_on_multidisciplinary_domain_writing():
         'We analyzed the energy landscape of protein folding across three temperatures.\n\n'
         'Urban landscape heterogeneity influenced bird richness in 14 parks.\n\n'
         'Higher financial leverage was associated with wider credit spreads in the panel.\n\n'
-        '本研究基于 1898 年至 1911 年的档案材料，考察地方商会的组织演变。'
+        '本研究基于 1898 年至 1911 年的档案材料，考察地方商会的组织演变，并提供理论范式与分析视角。'
     )
     assert audit.check_ai_cliches(text) == []
+
+
+def test_ai_cliches_notes_preserve_domain_literal_uses():
+    hits = {f['item'].lower(): f['note'] for f in audit.check_ai_cliches('The pivotal study underscores this point.')}
+    assert 'pivotal trial' in hits['pivotal']
+    assert "'_'" in hits['underscores']
 
 
 def test_ai_cliches_flags_mechanical_transition_runs_and_ignores_short_pairs():
@@ -524,3 +530,30 @@ def test_latex_table_tabular_figure_definition_minipage_pass_strict():
                           '--checks', 'claims,ai_cliches', '--strict', '--json'],
                          input=tex, capture_output=True, text=True, encoding='utf-8')
     assert res.returncode == 0, res.stdout + res.stderr
+
+
+def test_latex_table_figure_layout_args_are_masked_from_length_and_abbreviations():
+    tex = (
+        '\\documentclass{article}\n'
+        '\\begin{document}\n'
+        '\\begin{table}[htbp]\n'
+        '\\begin{tabular}{LLCC}\n'
+        'Alpha & Beta \\\\\n'
+        '\\end{tabular}\n'
+        '\\end{table}\n'
+        '\\begin{figure}[t]\n'
+        '\\begin{minipage}[t]{0.45\\linewidth}\n'
+        '\\begin{tabular*}{\\textwidth}[b]{LLCC}\n'
+        'Gamma & Delta \\\\\n'
+        '\\end{tabular*}\n'
+        '\\end{minipage}\n'
+        '\\end{figure}\n'
+        '\\end{document}\n'
+    )
+    prose, warnings, _ = mask_prose(tex)
+    assert warnings == []
+    for leaked in ('htbp', 'LLCC', '0.45', 'linewidth', 'textwidth'):
+        assert leaked not in prose
+    assert audit.check_abbreviations(tex) == []
+    length_summary = audit.check_length(tex, None, None, False)[0]['item']
+    assert length_summary.startswith('4 English words'), length_summary

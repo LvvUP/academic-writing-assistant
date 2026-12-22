@@ -57,16 +57,14 @@ also paves the way for transforming transitional care guidelines nationwide.
 We examined the association between outpatient follow-up timing and 90-day readmission
 in a retrospective cohort of 412 older adults discharged with heart failure. Scheduling
 follow-up within 7 days was associated with a lower risk of 90-day readmission
-(HR = 0.78, 95% CI 0.64–0.95). Because the cohort is observational, these results suggest
-a potential benefit of early follow-up rather than establishing a causal effect.
+(HR = 0.78, 95% CI 0.64–0.95).
 ```
-
-*(Note: If the author does not wish to add the final sentence on observational limits, stop cleanly after the HR sentence—do not invent an unrequested caveat either; see L3 note below.)*
 
 ### Revision notes
 
 - **Clichés removed (L2)**: `It is worth noting that`, `intricate`, `pivotal`, `delved into`, `multifaceted`, `Notably`, `meticulous`, `underscores`, `bolster`, `paves the way for`, and the symmetrical `Not only…but also…` template.
 - **Overclaim flagged (L3)**: `transforming transitional care guidelines nationwide` overstates what a single retrospective cohort (`n = 412`) supports; removed rather than rephrased as fact.
+- **Optional L3 candidate (kept outside the body)**: Because the source did not state an observational caveat, we did not insert one silently. If the author wishes to add a closing boundary sentence, a conditional candidate is: *"Because the cohort is observational, these results reflect an association rather than a causal effect of earlier follow-up."*
 - **Locked & load-bearing preserved**: `412`, `7 days`, `90-day`, `HR = 0.78, 95% CI 0.64–0.95`, and `was associated with` (not upgraded to `reduced` or `caused`).
 
 ---
@@ -116,14 +114,14 @@ across districts, thereby offering a nuanced perspective on eighteenth-century u
 ```text
 Drawing on municipal tax ledgers and guild petitions from 1740 to 1765, this article
 examines artisan mobility in Lyon. The records suggest that seasonal credit networks
-helped journeymen work around guild restrictions. Surviving correspondence also indicates
-that municipal enforcement varied across districts.
+helped journeymen work around guild restrictions. The correspondence also indicates
+that municipal enforcement was often uneven across districts.
 ```
 
 ### Revision notes
 
 - **Clichés removed (L2)**: `rich tapestry`, `delves into`, `intricate dynamics`, `compelling testament to`, `paramount`, `seamlessly`, `underscores`, `Furthermore`, `nuanced perspective`.
-- **Fidelity red line**: Retained the archival dates (`1740 to 1765`), specific source genres (`municipal tax ledgers`, `guild petitions`, `correspondence`), and interpretive modesty (`suggest`, `indicates`, `varied`—preserving the non-uniform enforcement observation without inventing district names or percentages).
+- **Fidelity red line**: Retained the archival dates (`1740 to 1765`), specific source genres (`municipal tax ledgers`, `guild petitions`, `correspondence`—without adding unstated qualifiers such as `Surviving`), and interpretive/frequency hedges (`suggest`, `indicates`, `often uneven`) without inventing district names or percentages.
 
 ---
 

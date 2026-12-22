@@ -120,6 +120,35 @@ def mask_prose(text):
                     mask(i, stop, 'markup')
                     if env.group(1) == 'begin':
                         text_env_stack.append((name, i))
+                        if base in {'table', 'figure', 'tabular', 'minipage'}:
+                            j = stop
+                            if name == 'tabular*':
+                                while j < len(text) and text[j] in ' \t':
+                                    j += 1
+                                if j < len(text) and text[j] == '{':
+                                    end = group_end(text, j, '{', '}')
+                                    if end is None:
+                                        warn(j, 'Unclosed environment argument'); end = len(text)
+                                    mask(j, end, 'markup'); stop = j = end
+                            max_opts = 3 if base == 'minipage' else 1
+                            for _ in range(max_opts):
+                                while j < len(text) and text[j] in ' \t':
+                                    j += 1
+                                if j < len(text) and text[j] == '[':
+                                    end = group_end(text, j, '[', ']')
+                                    if end is None:
+                                        warn(j, 'Unclosed environment option'); end = len(text)
+                                    mask(j, end, 'markup'); stop = j = end
+                                else:
+                                    break
+                            if base in {'tabular', 'minipage'}:
+                                while j < len(text) and text[j] in ' \t':
+                                    j += 1
+                                if j < len(text) and text[j] == '{':
+                                    end = group_end(text, j, '{', '}')
+                                    if end is None:
+                                        warn(j, 'Unclosed environment argument'); end = len(text)
+                                    mask(j, end, 'markup'); stop = j = end
                     elif text_env_stack and text_env_stack[-1][0] == name:
                         text_env_stack.pop()
                     else:

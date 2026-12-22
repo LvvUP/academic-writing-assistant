@@ -141,7 +141,7 @@ python3 -B scripts/install_skill.py verify --host claude --home-root "$HOME"
 ### 从原 Cursor 或 v0.5.0 Grok Build 迁移
 
 - **原 Cursor 用户（曾装在 `~/.cursor/skills/academic-writing-assistant`）：**
-  1. 向 Grok Build 发送新版安装提示词，或在终端运行 `install --host grok-build --home-root "$HOME"`，将 0.6.0 安装到双端共读目录 `~/.agents/skills/academic-writing-assistant`。
+  1. 向 Grok Build 发送新版安装提示词，或在终端运行 `python3 -B scripts/install_skill.py install --host grok-build --home-root "$HOME"`，将 0.6.0 安装到双端共读目录 `~/.agents/skills/academic-writing-assistant`。
   2. 验证生效后，如需清理旧副本，运行：
      ```sh
      python3 -B scripts/install_skill.py uninstall --host cursor --home-root "$HOME"
@@ -149,8 +149,11 @@ python3 -B scripts/install_skill.py verify --host claude --home-root "$HOME"
   3. 兼容性说明：`--host cursor` 保留为弃用别名。运行 `install` 或 `update --host cursor` 时，脚本会打印迁移提示并自动安装到 `grok-build` 路径，若检测到旧 `~/.cursor/skills/` 副本会提醒清理命令，**绝不自动删除旧副本**；运行 `verify` 或 `uninstall --host cursor` 会优先核验或清理旧 `~/.cursor/skills/` 副本。
 
 - **v0.5.0 Grok Build 老用户（曾装在 `~/.grok/skills/academic-writing-assistant`）：**
-  1. 发送新版安装提示词或运行 `install --host grok-build --home-root "$HOME"`，在 `~/.agents/skills/` 装入 0.6.0。
-  2. 脚本会在 `note` 中列出旧 `~/.grok/skills/` 副本的位置，但不会自动删除它；确认新副本正常工作后，可删除旧目录以避免重复加载。
+  1. 发送新版安装提示词或运行 `python3 -B scripts/install_skill.py install --host grok-build --home-root "$HOME"`，在 `~/.agents/skills/` 装入 0.6.0。
+  2. 脚本会提示旧 `~/.grok/skills/` 副本的位置与清理命令，但不会自动删除它；确认新副本正常工作后，运行以下命令清理旧副本以避免重复加载（请勿在已装入新副本后运行 `uninstall --host grok-build`，否则会卸载 `~/.agents/skills/` 中的新副本）：
+     ```sh
+     python3 -B scripts/install_skill.py uninstall --destination "$HOME/.grok/skills/academic-writing-assistant"
+     ```
   3. 如果尚未装入 `~/.agents/skills/`，直接运行 `verify` 或 `uninstall --host grok-build` 仍会自动兼容旧 `~/.grok/skills/` 副本并给出迁移提示。
 
 ## 已有旧副本：`--backup-existing`

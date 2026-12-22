@@ -902,12 +902,13 @@ def test_grok_build_v050_legacy_copy_fallback_and_non_destructive_notice(tmp_pat
     assert json.loads(verified.stdout)['destination'] == str(legacy)
     assert '.agents/skills' in verified.stderr
 
-    # install --host grok-build writes to ~/.agents/skills/ and reports legacy without deleting it.
+    # install --host grok-build writes to ~/.agents/skills/, prints explicit cleanup command, and keeps legacy.
     installed = run_cli(ENTRY, 'install', '--host', 'grok-build', '--home-root', str(home), '--json', cwd=tmp_path)
     assert installed.returncode == 0, installed.stderr
     payload = json.loads(installed.stdout)
     assert payload['destination'] == str(primary)
     assert any(item['path'] == str(legacy) and 'Grok Build' in item['listed_twice_in'] for item in payload['other_copies'])
+    assert f'python3 -B scripts/install_skill.py uninstall --destination "{legacy}"' in installed.stderr
     assert inventory(legacy) == before
 
     # Removing primary restores fallback so uninstall --host grok-build can clean legacy.
@@ -935,7 +936,7 @@ def test_cursor_host_deprecation_redirects_install_and_cleans_legacy_safely(tmp_
     assert data['destination'] == str(primary)
     assert 'deprecated' in installed.stderr.lower()
     assert '--host grok-build' in installed.stderr
-    assert 'uninstall --host cursor' in installed.stderr
+    assert 'python3 -B scripts/install_skill.py uninstall --host cursor' in installed.stderr
     assert inventory(legacy) == legacy_before
     assert any(item['path'] == str(legacy) for item in data['other_copies'])
 

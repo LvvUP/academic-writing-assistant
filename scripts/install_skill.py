@@ -157,7 +157,7 @@ def resolve_host_operation(action, host, home_root):
         if legacy_exists and os.path.realpath(str(legacy_raw)) != os.path.realpath(str(primary)):
             notices.append(
                 f'install_skill: note: a legacy copy still exists at {legacy_raw} and was not removed automatically. '
-                f'To remove it after verification, run: python scripts/install_skill.py uninstall --host {host} --home-root "{home_root}"'
+                f'To remove it after verification, run: python3 -B scripts/install_skill.py uninstall --host {host} --home-root "{home_root}"'
             )
         return primary, canonical, notices
 
@@ -176,7 +176,14 @@ def resolve_host_operation(action, host, home_root):
             notices.append(
                 f'install_skill: note: {HOST_NAMES[host]} moved from ~/{LEGACY_HOST_PATHS[host]}/ to ~/{HOST_PATHS[host]}/. '
                 f'A legacy copy exists at {legacy_raw}; run install --host {host} to install at {primary}, '
-                f'then remove the old copy with: python scripts/install_skill.py uninstall --destination "{legacy_raw}"'
+                f'then remove the old copy with: python3 -B scripts/install_skill.py uninstall --destination "{legacy_raw}"'
+            )
+        elif (action in ('install', 'update') and os.path.lexists(str(legacy_raw))
+              and os.path.realpath(str(legacy_raw)) != os.path.realpath(str(primary))):
+            notices.append(
+                f'install_skill: note: a v0.5.0 legacy copy still exists at {legacy_raw} and was not removed automatically. '
+                f'After confirming the new copy works, remove the old copy with: '
+                f'python3 -B scripts/install_skill.py uninstall --destination "{legacy_raw}"'
             )
     return primary, host, notices
 

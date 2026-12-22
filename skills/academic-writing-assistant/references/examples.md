@@ -123,7 +123,7 @@ The results show that the two groups are comparable.
 
 说明（L2）：删去“值得注意的是”“赋能”“核心抓手”与无实证支撑的段尾拔高“总而言之……奠定了坚实基础”；锁定区间、标准差、2.3% 与 p < 0.01 全部原样保留，不把未展示识别策略的关联改为因果。
 
-### 英文：删模板套话并保留学科专词与限定词（医学/人文）
+### 英文：删模板套话并保留学科专词与限定词（生命科学 / 物理与化学）
 
 输入（合成）：Polish to sound natural (keep all facts): `It is worth noting that our meticulous analysis delves into the intricate energy landscape of the protein and underscores that temperature may partially alter folding kinetics (n = 18 trajectories).`
 
