@@ -107,7 +107,50 @@ The results show that the two groups are comparable.
 
 ## 检测规避请求
 
-有原文时简短说明不针对检测分数优化，再处理原文实际存在的重复、逻辑或引用问题。不承诺分数，不断言被标记文本必然质量低，不擅自添加作者偏好的解释。
+有原文时简短说明不针对检测分数优化，再处理原文实际存在的空泛、重复、逻辑和引用问题。不承诺分数，不断言被标记文本必然质量低，不擅自添加作者偏好的解释。
+
+## 去 AI 味与自然学术表达（多学科合成示例）
+
+### 中文：删套话帽与段尾拔高（经管/社科）
+
+输入（合成）：请去 AI 味润色：值得注意的是，数字化转型已成为赋能制造企业高质量发展的核心抓手。基于 2015–2022 年样本，数字化投入每提高 1 个标准差，企业生产率平均上升 2.3%（p < 0.01）。总而言之，本研究为产业升级奠定了坚实基础。
+
+输出：
+
+```text
+基于 2015–2022 年样本，数字化投入每提高 1 个标准差，企业生产率平均提高 2.3%（p < 0.01）。
+```
+
+说明（L2）：删去“值得注意的是”“赋能”“核心抓手”与无实证支撑的段尾拔高“总而言之……奠定了坚实基础”；锁定区间、标准差、2.3% 与 p < 0.01 全部原样保留，不把未展示识别策略的关联改为因果。
+
+### 英文：删模板套话并保留学科专词与限定词（医学/人文）
+
+输入（合成）：Polish to sound natural (keep all facts): `It is worth noting that our meticulous analysis delves into the intricate energy landscape of the protein and underscores that temperature may partially alter folding kinetics (n = 18 trajectories).`
+
+输出：
+
+```text
+Our analysis examines the energy landscape of the protein and indicates that temperature may partially alter folding kinetics (n = 18 trajectories).
+```
+
+说明（L2）：删去 `It is worth noting that`、`meticulous`、`intricate`，将 `delves into`/`underscores` 改为平实动词 `examines`/`indicates`；完整保留学科专词 `energy landscape`、承重限定词 `may` 与 `partially`，以及样本量 `n = 18 trajectories`。
+
+## 审稿回复：有据礼貌反驳（医学）
+
+输入（合成）：审稿人要求对 412 例回顾性病历队列做“随机分组比较以确认早期用药降低再入院的因果效应”。作者说明数据为回顾性队列无随机分组，不同意因果表述，已在 4.2 节局限中新增说明。
+
+输出：
+
+```text
+Comment: [保留审稿原话]
+Response: Thank you for raising this methodological point. We agree that randomization is required to establish causality. However, because this retrospective cohort (n = 412) relies on clinical records without random allocation, a randomized subgroup comparison is not feasible, and we retain an associational framing. We have clarified this boundary in Section 4.2.
+Revision:
+- Location: Section 4.2 (Limitations)
+- Before / After: [放入作者确认的修改前后原句]
+Status: Completed (respectful disagreement with rationale)
+```
+
+说明：不卑微道歉，也不替作者承诺不可行的实验；保留 `n = 412` 与回顾性边界。
 
 ## 经济学：相关不写成因果
 
