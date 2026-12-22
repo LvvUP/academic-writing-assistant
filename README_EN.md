@@ -9,10 +9,10 @@
 
 ### Let AI edit your paper without editing your data or conclusions
 
-An **academic writing Skill for every discipline**, in Chinese and English: polishing · CN↔EN translation · section drafting · theses and grant proposals · reviewer responses · submission materials<br>
-One Skill for Claude Code, Codex, Cursor, Grok Build, OpenCode and WorkBuddy.
+An **academic writing Skill for every discipline**, in Chinese and English: polishing & de-AI rewriting · CN↔EN translation · section drafting · theses and grant proposals · reviewer responses · submission materials<br>
+One Skill for Claude Code, Codex, Grok Build, OpenCode, WorkBuddy, Antigravity and Pi.
 
-**12** discipline families · **8** research types · **6** platforms · **67** terminology groups · **4** local check scripts
+**12** discipline families · **8** research types · **7** platforms · **67** terminology groups · **4** local check scripts
 
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FLvvUP%2Facademic-writing-assistant%2Fmain%2F.codex-plugin%2Fplugin.json&query=%24.version&label=version&color=2563EB)](CHANGELOG_EN.md)
 [![License](https://img.shields.io/github/license/LvvUP/academic-writing-assistant?color=2563EB)](LICENSE)
@@ -22,7 +22,7 @@ One Skill for Claude Code, Codex, Cursor, Grok Build, OpenCode and WorkBuddy.
 
 [中文](README.md) · **English**
 
-[Install](#install) · [Examples](#examples) · [Fidelity contract](#the-fidelity-contract) · [Features](#features) · [Disciplines](#disciplines) · [Supported platforms](#supported-platforms) · [Upgrading](#upgrading) · [FAQ](#faq)
+[Install](#install) · [Examples](#examples) · [Fidelity contract](#the-fidelity-contract-and-natural-prose) · [Features](#features) · [Disciplines](#disciplines) · [Supported platforms](#supported-platforms) · [Upgrading](#upgrading-and-migration) · [FAQ](#faq)
 
 </div>
 
@@ -35,17 +35,17 @@ One Skill for Claude Code, Codex, Cursor, Grok Build, OpenCode and WorkBuddy.
 
 <p align="center"><sub>The same passage: unbounded polishing drops the hedges, turns 92.3% into 92% and replaces the method in [12] with “existing methods”; with the Skill the language is just as professional, all of these stay as written, and one question is raised for the author to confirm.</sub></p>
 
-Grammar and fluency are rarely the problem when AI edits a paper. The danger is edits that **sound more professional but quietly change the facts**.
+Grammar and fluency are rarely the problem when AI edits a paper. The real troubles are edits that **sound more professional while quietly changing the facts**, and template-heavy prose stuffed with *delve into*, *pivotal* and *paves the way*.
 
-Academic Writing Assistant gives your agent a **fidelity contract**: improve the language freely, but never move the facts or the evidence boundary, and list every change to claim strength so you decide whether to accept it. You get the revised text, plus a short account of what changed, why, and which evidence is still missing.
+Academic Writing Assistant pairs a **fidelity contract** with **natural academic prose rules**: it strips mechanical transitions and AI clichés so the text reads like disciplined scholarly writing, while locking numbers, citations and evidence boundaries and listing every change to claim strength for your decision. You get the revised text plus a short account of what changed, why, and which evidence is still missing.
 
 ## Install
 
-Send the message below to your AI agent; it downloads, installs and verifies the Skill. It works for **Claude Code, Codex, Cursor, Grok Build and OpenCode**. For WorkBuddy, use the [separate prompt below](#workbuddy).
+Send the message below to your AI agent; it downloads, installs and verifies the Skill. It works for **Claude Code, Codex, Grok Build, OpenCode, Antigravity and Pi**. For WorkBuddy, use the [dedicated prompt below](#workbuddy).
 
 ```text
 Please install (or update, if already installed) the academic writing Skill "academic-writing-assistant", using only the repository's own installer:
-1. Work out which agent you are and pick --host: Claude Code → claude, Codex → codex, Cursor → cursor, Grok Build → grok-build, OpenCode → opencode. If you are none of these, tell me and stop.
+1. Work out which agent you are and pick --host: Claude Code → claude, Codex → codex, Grok Build → grok-build, OpenCode → opencode, Antigravity → antigravity, Pi → pi. If you are none of these six, tell me and stop.
 2. git clone --depth 1 https://github.com/LvvUP/academic-writing-assistant (main branch) into a temporary folder and run there (Python 3.9+; on Windows `py -3` can replace python3):
    python3 -B scripts/install_skill.py install --host <value above> --home-root "$HOME"
 3. If it says the Skill is already installed, run it again with update instead of install. If it asks for --backup-existing, do as it says: run update with that flag added (the old copy is moved to a backup folder, not deleted). For any other error, show it to me and stop: don't copy or delete files by hand, don't bypass the checks, don't use sudo.
@@ -54,38 +54,6 @@ Please install (or update, if already installed) the academic writing Skill "aca
 ```
 
 To update later, send the same message again.
-
-<details>
-<summary><strong>Alternative: run the same installer yourself</strong></summary>
-
-Requires Git and Python 3.9+:
-
-```sh
-git clone --depth 1 https://github.com/LvvUP/academic-writing-assistant.git
-cd academic-writing-assistant
-python3 -B scripts/install_skill.py install --host claude --home-root "$HOME"
-python3 -B scripts/install_skill.py verify --host claude --home-root "$HOME"
-```
-
-Replace `claude` with your agent:
-
-| Agent | `--host` | Install location |
-|---|---|---|
-| Claude Code | `claude` | `~/.claude/skills/academic-writing-assistant` |
-| Codex | `codex` | `~/.agents/skills/academic-writing-assistant` |
-| Cursor | `cursor` | `~/.cursor/skills/academic-writing-assistant` |
-| Grok Build | `grok-build` | `~/.grok/skills/academic-writing-assistant` |
-| OpenCode | `opencode` | `~/.config/opencode/skills/academic-writing-assistant` |
-
-To export a package for WorkBuddy:
-
-```sh
-python3 -B scripts/install_skill.py export --destination "$HOME/awa-package/academic-writing-assistant" --archive
-```
-
-To update, run `git pull --ff-only` first (or clone again), then use `update` instead of `install`; to remove, use `uninstall`. On Windows, `py -3` can replace `python3`. The prompt and the terminal use the same installer, so either one can update a copy installed by the other. See the [installation guide](docs/installation.md) (Chinese, with an English quick start) for details.
-
-</details>
 
 ### WorkBuddy
 
@@ -104,50 +72,82 @@ Please prepare a package of the academic writing Skill "academic-writing-assista
 4. Delete the temporary folder from step 1 (keep awa-package), tell me the full paths of the archive and the Skill folder and the version, and remind me to upload the archive under 专家·技能·连接器 → 技能 → 添加技能 → 上传技能.
 ```
 
-Then, in WorkBuddy:
+Then, in WorkBuddy (English labels in parentheses translate the Chinese UI):
 
 1. Click **专家·技能·连接器** (Experts · Skills · Connectors) in the left sidebar and open the **技能** (Skills) tab.
-2. Click **添加技能 → 上传技能** (Add skill → Upload skill) and drop or select `academic-writing-assistant.zip`. If the archive cannot be imported, use the `academic-writing-assistant` folder next to it, which has the same content.
-3. If an older version is listed, uninstall it under 已安装 (Installed) first, then upload the new package.
+2. Click **添加技能 → 上传技能** (Add skill → Upload skill) and drop or select `academic-writing-assistant.zip` (`SKILL.md` sits at the top level; you can also upload the matching `academic-writing-assistant` folder next to it).
+3. If an older version is listed, uninstall it under **已安装** (Installed) first, then upload the new package.
 
 If you prefer not to run commands, download `academic-writing-assistant.zip` from the latest release on the [Releases page](https://github.com/LvvUP/academic-writing-assistant/releases) and upload it directly.
 
-> These steps follow the upload flow in WorkBuddy's [documentation](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) (Chinese); the sources for each statement are listed in the [compatibility notes](docs/compatibility.md) (Chinese). The English labels in parentheses are translations of the Chinese interface names. Please [open an issue](https://github.com/LvvUP/academic-writing-assistant/issues) if the upload fails.
+</details>
+
+<details>
+<summary><strong>Alternative: command-line installation (same script)</strong></summary>
+
+Requires Git and Python 3.9+:
+
+```sh
+git clone --depth 1 https://github.com/LvvUP/academic-writing-assistant.git
+cd academic-writing-assistant
+python3 -B scripts/install_skill.py install --host claude --home-root "$HOME"
+python3 -B scripts/install_skill.py verify --host claude --home-root "$HOME"
+```
+
+Replace `claude` with your agent's `--host`:
+
+| Platform | `--host` | Install path | How to check it loaded |
+|---|---|---|---|
+| Claude Code | `claude` | `~/.claude/skills/academic-writing-assistant` | Run `/skills`, type `/`, or `claude plugin validate ~/.claude/skills` |
+| Codex | `codex` | `~/.agents/skills/academic-writing-assistant` | Run `/skills`, or type `$` and select it |
+| Grok Build | `grok-build` | `~/.agents/skills/academic-writing-assistant` | Agents Window: Customize → Skills or `/`; Terminal UI: `/skills` |
+| OpenCode | `opencode` | `~/.config/opencode/skills/academic-writing-assistant` | Write `@academic-writing-assistant` in a prompt |
+| Antigravity | `antigravity` | `~/.gemini/config/skills/academic-writing-assistant` | App: `/` or Settings → Customizations → Skills; CLI: `/skills` |
+| Pi | `pi` | `~/.pi/agent/skills/academic-writing-assistant` | Check startup list or type `/skill:academic-writing-assistant` |
+
+To export a package for WorkBuddy:
+
+```sh
+python3 -B scripts/install_skill.py export --destination "$HOME/awa-package/academic-writing-assistant" --archive
+```
+
+To update, run `git pull --ff-only` first (or clone again), then use `update` instead of `install`; to remove, use `uninstall`. On Windows, `py -3` can replace `python3`. The prompt and the terminal use the same installer, so either one can update a copy installed by the other. See the [installation guide](docs/installation.md) (Chinese, with an English quick start) for Grok Build cloud-sync paths and project-level installs.
 
 </details>
 
 ### Check that it works
 
-The installer's `verify` action checks the installed files. To confirm that your agent has loaded the Skill:
+The installer's `verify` action checks that every installed file is intact. To confirm that your agent has loaded the Skill:
 
 | Platform | How to check |
 |---|---|
-| Claude Code | Type `/` and find `academic-writing-assistant` in the list |
-| Codex | Run `/skills`, or type `$` and select it |
-| Cursor | Type `/` in the Agent input and search for `academic-writing-assistant` |
-| Grok Build | Run `/skills`, or type `/academic-writing-assistant` |
-| OpenCode | Write `@academic-writing-assistant` in your prompt; if it loads, the Skill is installed |
-| WorkBuddy | It appears under 专家·技能·连接器 → 技能 → 已安装 (Installed) |
+| Claude Code | Run `/skills` or type `/` to see it in the list; on v2.1.233+, you can also run `claude plugin validate ~/.claude/skills` |
+| Codex | Run `/skills`, or type `$` and select `academic-writing-assistant` (Codex CLI 0.176+ omits skill descriptions in the initial list by default; invoke `$academic-writing-assistant` explicitly when needed) |
+| Grok Build | **Agents Window**: open **Customize → Skills** in the sidebar or type `/`; **Terminal UI**: run `/skills` to open the extensions panel |
+| OpenCode | Write `@academic-writing-assistant` in a prompt and confirm it loads |
+| WorkBuddy | Appears under 专家·技能·连接器 → 技能 → 已安装 (Installed) with its toggle enabled (since 5.12, also visible in the chat `+` menu) |
+| Antigravity | In the App, type `/` or check **Settings → Projects → [Project] → Customizations → Skills**; in the CLI, run `/skills`; in the IDE, open the **Customizations** sidebar |
+| Pi | Check the startup skill list or type `/skill:academic-writing-assistant` |
 
-If it does not show up, open a new session or restart the agent; see the [installation guide](docs/installation.md#验证安装成功) (Chinese) for details.
+If it does not show up, reload or start a new session; see the [installation guide](docs/installation.md#验证安装成功) (Chinese) for details.
 
 ### Usage
 
 Describe your writing task in plain language and the agent loads the Skill automatically. You can also invoke it explicitly:
 
 ```text
-/academic-writing-assistant Please polish this abstract.
+/academic-writing-assistant Please polish this abstract, remove AI clichés, and keep all data and hedges intact.
 
 [paste your text]
 ```
 
 There is no need to add “don't change my data”: keeping numbers, citations and claim strength, and listing important changes, are the Skill's default rules.
 
-> Claude Code and Grok Build use `/academic-writing-assistant`; Codex uses `$academic-writing-assistant`; in Cursor, type `/` in the Agent input and pick the Skill; OpenCode uses `@academic-writing-assistant`; in WorkBuddy, describe the task or type `/` to pick it from the skill list.
+> Explicit invocation: `/academic-writing-assistant` in Claude Code, Grok Build Terminal UI and Antigravity; `$academic-writing-assistant` in Codex; `/` or `@` in Grok Build Agents Window; `@academic-writing-assistant` in OpenCode; `/skill:academic-writing-assistant` in Pi; plain language or `/` in WorkBuddy.
 
 ## Examples
 
-> All examples are synthetic; people, data and citations are for demonstration only. Both edits are illustrations: “Unbounded polishing” shows common distortions, and “With Academic Writing Assistant” is the output expected under the Skill's rules.
+> All examples are synthetic; people, data and citations are for demonstration only. Both edits are illustrations: “Unbounded polishing” shows common distortions or template phrasing, and “With Academic Writing Assistant” is the output expected under the Skill's rules.
 
 ### Humanities: one sentence from a letter, and a conjecture (history)
 
@@ -197,6 +197,21 @@ What comes with it:
   > This indicates a degree of cycling stability over the 5 cycles examined; stability over longer runs and the potential for industrial use remain to be verified under realistic operating conditions.
 
 ### More tasks and disciplines
+
+<details>
+<summary><strong>De-AI polishing: cut clichés without dropping hedges (environmental science)</strong></summary>
+
+**AI-template draft (synthetic example)**
+
+> It is worth noting that this study delves into the intricate interplay between urban green space and summer surface temperature across 18 districts. Furthermore, our findings underscore the pivotal role of tree canopy cover, which may partially reduce daytime heat islands (mean ΔT = −1.4 °C). Ultimately, this work paves the way for sustainable urban planning.
+
+**Natural scholarly revision**
+
+> This study examines how urban green space relates to summer surface temperature across 18 districts. Higher tree canopy cover may partially reduce daytime heat-island intensity (mean ΔT = −1.4 °C).
+
+**What changed:** removed *It is worth noting that*, *delves into*, *intricate interplay*, *underscore the pivotal role* and the empty closing *Ultimately, this work paves the way for…*, while keeping the sample count (18 districts), value (mean ΔT = −1.4 °C) and load-bearing hedge (*may partially*) verbatim. More bilingual, multi-discipline comparisons are in [examples/de-ai-polishing.md](examples/de-ai-polishing.md).
+
+</details>
 
 <details>
 <summary><strong>Polishing: a correlation does not become causation (social science)</strong></summary>
@@ -291,15 +306,15 @@ What comes with it:
 
 </details>
 
-More examples are in [examples/](examples/) (Chinese), including economics, clinical medicine, theses, research proposals and grant applications, as well as checking claims against a table and terminology consistency.
+More examples are in [examples/](examples/) (Chinese), including [bilingual de-AI polishing across disciplines](examples/de-ai-polishing.md), [reviewer responses and respectful disagreement](examples/reviewer-response.md), economics, clinical medicine, theses, research proposals and grant applications, as well as checking claims against a table and terminology consistency.
 
-## The fidelity contract
+## The fidelity contract and natural prose
 
 | Zone | Includes | Handling |
 |---|---|---|
 | **Locked** | Numbers, units, p-values, citations, formulas, statutes, direct quotations, ethics IDs… | Kept verbatim; suspected errors are flagged, not silently “fixed” |
 | **Load-bearing** | may, some, associated, causes, significant, first, shall… | Strengthening or weakening needs evidence and is listed separately |
-| **Free surface** | Grammar, spelling, punctuation, word order, redundancy | Improved directly |
+| **Free surface** | Grammar, spelling, punctuation, word order, redundancy, AI clichés | Rewritten directly into natural, restrained scholarly prose |
 
 Every change is tiered **L1 surface / L2 structure / L3 claim**. One-line fixes come back as plain text; longer revisions include a ledger of important changes; and the Skill requires the agent to list changes to claims separately rather than apply them silently. These are the edits the contract is aimed at:
 
@@ -311,20 +326,22 @@ Every change is tiered **L1 surface / L2 structure / L3 claim**. One-line fixes 
 | (no citation) | …(Smith et al., 2021) | Fabricated reference |
 | We **plan to** run a survey | We ran a survey | Plan becomes result |
 
+**Natural scholarly prose (de-AI):** both Chinese and English revisions avoid high-frequency AI clichés (*delve into*, *pivotal*, *tapestry*, *paves the way*; 值得注意的是, 综上所述, 赋能, 奠定了坚实基础), break rigid parallel lists and empty paragraph endings, and prefer direct verbs with varied sentence rhythm—without ever dropping load-bearing hedges or inventing details to sound concrete.
+
 **Academic integrity:** under the Skill's rules the agent does not fabricate references, data, results or author actions, and marks missing information with explicit placeholders such as `[please supply…]`. It does not optimize for AI-detection or plagiarism scores. It also reminds you of two things only you can do: verify every reference before you submit, and check your journal's, school's or funder's current rules on using AI tools. Full rules: [SKILL.md](skills/academic-writing-assistant/SKILL.md).
 
 ## Features
 
 | What you're doing | What the Skill handles |
 |---|---|
-| Revising | Chinese and English polishing, expansion, merging, compression to a limit, titles and contributions |
-| Translating | CN→EN and EN→CN with terminology notes; LaTeX and citations preserved |
+| Revising | Chinese and English polishing, de-AI rewriting, expansion, merging, compression to a limit, titles and contributions |
+| Translating | CN→EN and EN→CN with terminology notes; citations and cross-references anchored to matching semantic clauses |
 | Drafting | Abstract, introduction, literature review, methods, results, discussion and conclusion from your material |
 | Theses and proposals | Thesis chapters, bilingual abstracts, research proposals and grant applications |
-| Responding to reviewers | Journal response letters and conference rebuttals that separate completed revisions from plans |
+| Responding to reviewers | Journal response letters and conference rebuttals with peer-to-peer scholarly tone, before/after revisions, respectful disagreement, and completed vs planned separation |
 | Submitting | Cover letters, highlights, AI-use statements, CRediT statements |
-| References and formats | Reference lists in GB/T 7714, APA, MLA, Chicago, IEEE, Vancouver and other styles; LaTeX citations, math and cross-references kept intact |
-| Whole-draft checks | Consistency of terms, abbreviations, symbols, numbers and claims across sections |
+| References and formats | Reference lists in GB/T 7714, APA, MLA, Chicago, IEEE, Vancouver and other styles; strict protection of LaTeX citations, math, table alignment and Markdown footnotes |
+| Whole-draft checks | Long-manuscript state card and 4-way consistency checks (terms/abbreviations, math symbols & units, core numbers, function-based tense) |
 
 ## Disciplines
 
@@ -343,16 +360,17 @@ The bundled examples and terminology map draw on many disciplines. The section-s
 
 ## Supported platforms
 
-| Platform | Installation | Invocation |
+| Platform | Installation | Explicit invocation |
 |---|---|---|
 | Claude Code | Prompt install to `~/.claude/skills/` | `/academic-writing-assistant` or automatic |
 | Codex | Prompt install to `~/.agents/skills/` | `$academic-writing-assistant` or automatic |
-| Cursor | Prompt install to `~/.cursor/skills/` | Type `/` and pick it, or automatic |
-| Grok Build | Prompt install to `~/.grok/skills/` | `/academic-writing-assistant` or automatic |
+| Grok Build | Prompt install to `~/.agents/skills/` (works in both Agents Window and Terminal UI) | `/` or `@` in Agents Window; `/academic-writing-assistant` in Terminal UI |
 | OpenCode | Prompt install to `~/.config/opencode/skills/` | `@academic-writing-assistant` or automatic |
 | WorkBuddy | Export a package, then import it through its upload dialog | Describe the task, or type `/` and pick it |
+| Antigravity | Prompt install to `~/.gemini/config/skills/` | `/academic-writing-assistant` or automatic |
+| Pi | Prompt install to `~/.pi/agent/skills/` | `/skill:academic-writing-assistant` or automatic |
 
-All six use the same Skill, which follows the [Agent Skills specification](https://agentskills.io/specification). Directories, the official documentation they are based on, and advice for using several agents side by side are in the [compatibility notes](docs/compatibility.md) (Chinese).
+All seven platforms share the same Skill under the [Agent Skills specification](https://agentskills.io/specification). Directory layouts, verification details and advice for using multiple agents side by side are in the [compatibility notes](docs/compatibility.md) (Chinese).
 
 ## Optional local checks
 
@@ -361,23 +379,25 @@ Core writing needs no Python. If your agent can run Python, the bundled scripts 
 | Script | Purpose |
 |---|---|
 | `fidelity_check.py` | Compares numbers, citations, formulas and statute numbers before and after a revision |
-| `manuscript_audit.py` | Abbreviation definitions, “significant” without a test, word and character limits |
+| `manuscript_audit.py` | Abbreviation definitions, “significant” without a test, word/character limits, plus `--checks ai_cliches` lightweight hints for CN/EN AI clichés and repetitive transitions |
 | `terminology_checker.py` | Variant wordings of one concept, and concepts that must stay distinct such as incidence vs prevalence |
 | `structure_checker.py` | Elements a section such as an abstract, methods or results may be missing, by research type |
 
 The scripts use only the Python standard library, run locally and make no network requests. See the [script docs](docs/scripts.md) (Chinese).
 
-## Upgrading
+## Upgrading and migration
 
-Version 0.5.0 keeps every file name, directory and install path, so existing usage is unaffected.
+Version **0.6.0** adds **Antigravity** and **Pi** support; Cursor has merged into **Grok Build**, and `--host grok-build` now installs to `~/.agents/skills/academic-writing-assistant` (read by both Grok Build Agents Window and Terminal UI). Other platforms keep their existing paths.
 
-| Your situation | How to upgrade |
+| Your situation | How to upgrade or migrate |
 |---|---|
-| Installed with the prompt or the installer | Send the [install prompt](#install) again |
+| Claude Code / Codex / OpenCode users | Send the [install prompt](#install) again |
+| Former Cursor users (now on Grok Build) | Send the updated [install prompt](#install) to Grok Build to install into `~/.agents/skills/`. To clean up an old `~/.cursor/skills/academic-writing-assistant` copy, run `python3 -B scripts/install_skill.py uninstall --host cursor --home-root "$HOME"`. Running `install`/`update --host cursor` still works as a deprecated alias that redirects to `grok-build` without deleting the old copy |
+| v0.5.0 Grok Build users (old copy in `~/.grok/skills/`) | Send the updated [install prompt](#install) to install 0.6.0 into `~/.agents/skills/`; the installer reports the old `~/.grok/skills/` copy in its notes without deleting it, so you can remove it once the new copy is verified |
 | An older copy made by hand or by another tool | Send the install prompt as well; the old copy is moved to a backup folder (not deleted) and the new version is installed |
-| WorkBuddy | Prepare a new package, uninstall the old version under 已安装 (Installed), then upload |
+| WorkBuddy | Export a new package (or download the 0.6.0 archive from Releases), uninstall the old version under 已安装 (Installed), then upload |
 
-See the [changelog](CHANGELOG_EN.md) for what changed and the [installation guide](docs/installation.md#升级) (Chinese) for other cases.
+See the [changelog](CHANGELOG_EN.md) for what changed and the [installation guide](docs/installation.md#升级与迁移) (Chinese) for details.
 
 ## FAQ
 
@@ -391,7 +411,7 @@ The Skill requires the agent not to change them silently: numbers, citations and
 <details>
 <summary><strong>Can it lower my AI-detection or plagiarism score?</strong></summary>
 
-It does not optimize for detector scores and promises none. It can fix genuine vagueness, repetition, logic and citation problems.
+It does not optimize for detector scores and promises none. The built-in de-AI rules and `manuscript_audit.py --checks ai_cliches` target genuine vagueness, clichés and mechanical transitions so the prose reads naturally—they are not an AI-detection score or quality rating.
 
 </details>
 
