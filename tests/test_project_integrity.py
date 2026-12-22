@@ -53,13 +53,19 @@ def test_reference_files_are_complete():
         "examples.md",
         "fidelity-protocol.md",
         "citation-safety.md",
+        "citation-formats.md",
         "reviewer-response.md",
         "terminology.md",
         "submission-package.md",
         "latex-and-formats.md",
         "consistency-pass.md",
+        "thesis-and-proposals.md",
+        "workflow-context.md",
+        "research-types.md",
+        "policy-sources.md",
     }
     existing = {path.name for path in (SKILL_DIR / "references").glob("*.md")}
+    assert len(required) == 20
     assert required.issubset(existing)
 
 
@@ -151,6 +157,16 @@ def test_logo_assets_and_plugin_manifest_are_configured():
     assert interface["logo"] == "./assets/logo/revision-compass.png"
     assert interface["composerIcon"] == "./assets/logo/revision-compass.png"
     assert "YOUR_GITHUB_USERNAME" not in json.dumps(manifest)
+    released = re.search(r'version:\s*"([^"]+)"', (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")).group(1)
+    assert manifest["version"] == released == "0.6.0"
+
+
+def test_de_ai_example_and_seven_platforms_contract():
+    assert (ROOT / "examples" / "de-ai-polishing.md").is_file()
+    hosts = lint_installer_hosts()
+    assert "cursor" not in hosts
+    assert set(hosts) == {"claude", "codex", "grok-build", "opencode", "antigravity", "pi"}
+    assert len(hosts) + 1 == 7
 
 
 def test_public_examples_are_explicitly_synthetic():

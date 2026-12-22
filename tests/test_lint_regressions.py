@@ -18,6 +18,7 @@ import skill_lint as lint
     'name: academic-writing-assistant\ndescription: "unterminated',
     'name: Academic-Writing\ndescription: fine',
     'name: academic-writing-assistant\ndescription: fine\nmetadata: {version: 3}',
+    'name: academic-writing-assistant\ndescription: fine\nmetadata: {version: "not-a-semver"}',
     'name: academic-writing-assistant\ndescription: ' + 'x' * 1025,
 ])
 def test_real_yaml_shape_validation(frontmatter):

@@ -13,7 +13,8 @@ MATH_ENVS = {'equation', 'align', 'alignat', 'gather', 'multline', 'eqnarray',
 CODE_ENVS = {'verbatim', 'Verbatim', 'lstlisting', 'minted', 'comment'}
 TEXT_ENVS = {'document', 'abstract', 'itemize', 'enumerate', 'description',
              'quote', 'quotation', 'center', 'flushleft', 'flushright',
-             'theorem', 'lemma', 'proof', 'proposition', 'corollary', 'remark'}
+             'theorem', 'lemma', 'proof', 'proposition', 'corollary', 'remark',
+             'table', 'tabular', 'figure', 'definition', 'minipage'}
 TEXT_COMMANDS = {'textbf', 'textit', 'emph', 'texttt', 'textrm', 'textsc',
                  'textsf', 'underline', 'section', 'subsection', 'subsubsection',
                  'paragraph', 'subparagraph', 'title', 'caption', 'footnote',
@@ -166,7 +167,9 @@ def mask_prose(text):
                             break
                     mask(i, last_end, 'markup')
                     i = last_end; continue
-                if name not in TEXT_COMMANDS | {'item', 'par', 'newline', 'centering', 'small', 'large'}:
+                if name not in TEXT_COMMANDS | {'item', 'par', 'newline', 'centering', 'small', 'large',
+                                                'hline', 'toprule', 'midrule', 'bottomrule',
+                                                'linewidth', 'textwidth', 'columnwidth'}:
                     warn(i, 'Command not expanded; arguments treated as source text: ' + name)
                 i = stop; continue
             if i + 1 < len(text) and text[i + 1] in '%&_#$ {}':

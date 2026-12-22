@@ -201,14 +201,25 @@ def test_failed_update_restores_previous_installation(source, tmp_path, monkeypa
 
 @pytest.mark.parametrize("host,relative", [
     ("codex", ".agents/skills"), ("claude", ".claude/skills"),
-    ("cursor", ".cursor/skills"), ("grok-build", ".grok/skills"),
-    ("opencode", ".config/opencode/skills"),
+    ("grok-build", ".agents/skills"), ("opencode", ".config/opencode/skills"),
+    ("antigravity", ".gemini/config/skills"), ("pi", ".pi/agent/skills"),
 ])
 def test_host_mapping_uses_explicit_home_without_environment_changes(tmp_path, host, relative):
     before = dict(os.environ)
     isolated = tmp_path.resolve() / "隔离 home"
     assert installer.select_destination(None, host, isolated) == isolated / relative / installer.SKILL_NAME
     assert dict(os.environ) == before
+
+
+def test_active_hosts_exclude_cursor_and_help_lists_only_active_hosts(tmp_path):
+    assert len(installer.HOST_PATHS) == 6
+    assert 'cursor' not in installer.HOST_PATHS
+    assert installer.DEPRECATED_HOST_ALIASES == {'cursor': 'grok-build'}
+    result = run_cli(ENTRY, '--help', cwd=tmp_path)
+    assert result.returncode == 0
+    for host in ('claude', 'codex', 'grok-build', 'opencode', 'antigravity', 'pi'):
+        assert host in result.stdout
+    assert 'cursor' not in result.stdout.lower()
 
 
 def test_cli_from_unrelated_cwd_and_installed_runtime(source, tmp_path):
@@ -377,8 +388,10 @@ def test_normal_python_cache_blocks_both_mutations_and_can_be_preserved(tmp_path
     target = destination(tmp_path)
     installer.install(source, target)
     script = target / 'scripts/manuscript_audit.py'
+    clean_env = {k: v for k, v in os.environ.items() if k != 'PYTHONDONTWRITEBYTECODE'}
     result = subprocess.run([sys.executable, str(script), '--checks', 'claims', '--json'],
-                            input='This study describes a method.', text=True, capture_output=True, encoding='utf-8')
+                            input='This study describes a method.', text=True, capture_output=True,
+                            encoding='utf-8', env=clean_env)
     assert result.returncode == 0, result.stderr
     caches = list(target.rglob('__pycache__'))
     assert caches and any(p.suffix == '.pyc' for p in caches[0].iterdir())
@@ -746,11 +759,11 @@ def test_cli_reports_version_and_other_copies_read_by_the_same_hosts(tmp_path):
     data = json.loads(result.stdout)
     assert data['version'] == expected
     assert data['other_copies'] == [{'path': str(other), 'managed': False, 'host': 'codex',
-                                     'listed_twice_in': ['Cursor', 'Grok Build', 'OpenCode']}]
+                                     'listed_twice_in': ['Grok Build', 'OpenCode']}]
     result = run_cli(ENTRY, 'update', *args, cwd=tmp_path)
     assert result.returncode == 0, result.stderr
     assert expected + ' -> ' + expected in result.stdout
-    assert 'Cursor, Grok Build, OpenCode may list the Skill twice' in result.stdout
+    assert 'Grok Build, OpenCode may list the Skill twice' in result.stdout
     assert (other / 'SKILL.md').read_text(encoding='utf-8') == 'SYNTHETIC MANUAL COPY'
     assert run_cli(ENTRY, 'uninstall', *args, cwd=tmp_path).returncode == 0
 
@@ -847,3 +860,112 @@ def test_archive_option_is_only_accepted_by_export(tmp_path, action):
     assert result.returncode == 2
     assert 'only valid with export' in result.stderr
     assert not (tmp_path / installer.SKILL_NAME).exists()
+
+
+@pytest.mark.parametrize('host,relative,duplicate_label', [
+    ('antigravity', '.gemini/config/skills', 'Antigravity'),
+    ('pi', '.pi/agent/skills', 'Pi'),
+    ('grok-build', '.agents/skills', None),
+])
+def test_new_and_migrated_hosts_full_lifecycle_and_duplicate_detection(tmp_path, host, relative, duplicate_label):
+    home = tmp_path.resolve() / f'home-{host}'
+    if duplicate_label is not None:
+        shared = home / '.agents/skills' / installer.SKILL_NAME
+        shared.mkdir(parents=True)
+        (shared / 'SKILL.md').write_text('SYNTHETIC SHARED COPY', encoding='utf-8')
+    args = ['--host', host, '--home-root', str(home), '--json']
+    installed = run_cli(ENTRY, 'install', *args, cwd=tmp_path)
+    assert installed.returncode == 0, installed.stderr
+    data = json.loads(installed.stdout)
+    target = home / relative / installer.SKILL_NAME
+    assert data['status'] == 'installed'
+    assert data['destination'] == str(target)
+    if duplicate_label is not None:
+        assert any(duplicate_label in item['listed_twice_in'] for item in data['other_copies'])
+    assert run_cli(ENTRY, 'verify', *args, cwd=tmp_path).returncode == 0
+    assert run_cli(ENTRY, 'update', *args, cwd=tmp_path).returncode == 0
+    assert run_cli(ENTRY, 'uninstall', *args, cwd=tmp_path).returncode == 0
+    assert not target.exists()
+
+
+def test_grok_build_v050_legacy_copy_fallback_and_non_destructive_notice(tmp_path):
+    home = tmp_path.resolve() / 'legacy-grok-home'
+    legacy = home / '.grok/skills' / installer.SKILL_NAME
+    primary = home / '.agents/skills' / installer.SKILL_NAME
+    # Simulate a v0.5.0 managed install in ~/.grok/skills/.
+    assert run_cli(ENTRY, 'install', '--destination', str(legacy), '--json', cwd=tmp_path).returncode == 0
+    before = inventory(legacy)
+
+    # verify --host grok-build falls back to legacy when primary is absent.
+    verified = run_cli(ENTRY, 'verify', '--host', 'grok-build', '--home-root', str(home), '--json', cwd=tmp_path)
+    assert verified.returncode == 0, verified.stderr
+    assert json.loads(verified.stdout)['destination'] == str(legacy)
+    assert '.agents/skills' in verified.stderr
+
+    # install --host grok-build writes to ~/.agents/skills/ and reports legacy without deleting it.
+    installed = run_cli(ENTRY, 'install', '--host', 'grok-build', '--home-root', str(home), '--json', cwd=tmp_path)
+    assert installed.returncode == 0, installed.stderr
+    payload = json.loads(installed.stdout)
+    assert payload['destination'] == str(primary)
+    assert any(item['path'] == str(legacy) and 'Grok Build' in item['listed_twice_in'] for item in payload['other_copies'])
+    assert inventory(legacy) == before
+
+    # Removing primary restores fallback so uninstall --host grok-build can clean legacy.
+    assert run_cli(ENTRY, 'uninstall', '--host', 'grok-build', '--home-root', str(home), '--json', cwd=tmp_path).returncode == 0
+    assert not primary.exists() and legacy.exists()
+    removed = run_cli(ENTRY, 'uninstall', '--host', 'grok-build', '--home-root', str(home), '--json', cwd=tmp_path)
+    assert removed.returncode == 0, removed.stderr
+    assert json.loads(removed.stdout)['destination'] == str(legacy)
+    assert '.agents/skills' in removed.stderr
+    assert not legacy.exists()
+
+
+def test_cursor_host_deprecation_redirects_install_and_cleans_legacy_safely(tmp_path):
+    home = tmp_path.resolve() / 'cursor-migration-home'
+    legacy = home / '.cursor/skills' / installer.SKILL_NAME
+    primary = home / '.agents/skills' / installer.SKILL_NAME
+    # Simulate an existing managed Cursor installation.
+    assert run_cli(ENTRY, 'install', '--destination', str(legacy), '--json', cwd=tmp_path).returncode == 0
+    legacy_before = inventory(legacy)
+
+    # install --host cursor redirects to grok-build (~/.agents/skills) and preserves legacy with cleanup hint.
+    installed = run_cli(ENTRY, 'install', '--host', 'cursor', '--home-root', str(home), '--json', cwd=tmp_path)
+    assert installed.returncode == 0, installed.stderr
+    data = json.loads(installed.stdout)
+    assert data['destination'] == str(primary)
+    assert 'deprecated' in installed.stderr.lower()
+    assert '--host grok-build' in installed.stderr
+    assert 'uninstall --host cursor' in installed.stderr
+    assert inventory(legacy) == legacy_before
+    assert any(item['path'] == str(legacy) for item in data['other_copies'])
+
+    # update --host cursor also redirects to primary and preserves legacy.
+    updated = run_cli(ENTRY, 'update', '--host', 'cursor', '--home-root', str(home), '--json', cwd=tmp_path)
+    assert updated.returncode == 0, updated.stderr
+    assert json.loads(updated.stdout)['destination'] == str(primary)
+    assert 'deprecated' in updated.stderr.lower()
+    assert inventory(legacy) == legacy_before
+
+    # verify --host cursor prioritizes legacy ~/.cursor/skills/ when it exists.
+    verified_legacy = run_cli(ENTRY, 'verify', '--host', 'cursor', '--home-root', str(home), '--json', cwd=tmp_path)
+    assert verified_legacy.returncode == 0, verified_legacy.stderr
+    assert json.loads(verified_legacy.stdout)['destination'] == str(legacy)
+    assert '--host grok-build' in verified_legacy.stderr
+
+    # uninstall --host cursor removes only the legacy copy when it exists, leaving primary intact.
+    removed_legacy = run_cli(ENTRY, 'uninstall', '--host', 'cursor', '--home-root', str(home), '--json', cwd=tmp_path)
+    assert removed_legacy.returncode == 0, removed_legacy.stderr
+    assert json.loads(removed_legacy.stdout)['destination'] == str(legacy)
+    assert not legacy.exists()
+    assert primary.exists()
+
+    # Once legacy is gone, verify/uninstall --host cursor falls back to grok-build with deprecation note.
+    verified_primary = run_cli(ENTRY, 'verify', '--host', 'cursor', '--home-root', str(home), '--json', cwd=tmp_path)
+    assert verified_primary.returncode == 0, verified_primary.stderr
+    assert json.loads(verified_primary.stdout)['destination'] == str(primary)
+    assert 'deprecated' in verified_primary.stderr.lower()
+
+    removed_primary = run_cli(ENTRY, 'uninstall', '--host', 'cursor', '--home-root', str(home), '--json', cwd=tmp_path)
+    assert removed_primary.returncode == 0, removed_primary.stderr
+    assert json.loads(removed_primary.stdout)['destination'] == str(primary)
+    assert not primary.exists()

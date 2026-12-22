@@ -29,20 +29,36 @@ RECEIPT_NAME = '.academic-writing-assistant-install.json'
 BACKUP_DIR_NAME = '.academic-writing-assistant-backups'
 ARCHIVE_NAME = SKILL_NAME + '.zip'
 # User-level Skill directory of each supported host, relative to --home-root.
-HOST_PATHS = {'claude': '.claude/skills', 'codex': '.agents/skills',
-              'cursor': '.cursor/skills', 'grok-build': '.grok/skills',
-              'opencode': '.config/opencode/skills'}
-HOST_NAMES = {'claude': 'Claude Code', 'codex': 'Codex', 'cursor': 'Cursor',
-              'grok-build': 'Grok Build', 'opencode': 'OpenCode'}
+HOST_PATHS = {
+    'claude': '.claude/skills',
+    'codex': '.agents/skills',
+    'grok-build': '.agents/skills',
+    'opencode': '.config/opencode/skills',
+    'antigravity': '.gemini/config/skills',
+    'pi': '.pi/agent/skills',
+}
+HOST_NAMES = {
+    'claude': 'Claude Code',
+    'codex': 'Codex',
+    'grok-build': 'Grok Build',
+    'opencode': 'OpenCode',
+    'antigravity': 'Antigravity',
+    'pi': 'Pi',
+}
+# Deprecated host aliases kept separate from active HOST_PATHS so --help and
+# documentation list only the active hosts while old commands migrate safely.
+DEPRECATED_HOST_ALIASES = {'cursor': 'grok-build'}
+LEGACY_HOST_PATHS = {'cursor': '.cursor/skills', 'grok-build': '.grok/skills'}
 # User-level directories each host documents loading. Several hosts read more
 # than their own directory, so a second copy elsewhere can appear twice; the
 # installer only reports such copies and never touches them.
 HOST_READS = {
     'claude': ('.claude/skills',),
     'codex': ('.agents/skills', '.codex/skills'),
-    'cursor': ('.cursor/skills', '.agents/skills', '.claude/skills', '.codex/skills'),
-    'grok-build': ('.grok/skills', '.agents/skills', '.claude/skills'),
+    'grok-build': ('.agents/skills', '.grok/skills', '.cursor/skills', '.claude/skills', '.codex/skills'),
     'opencode': ('.config/opencode/skills', '.agents/skills', '.claude/skills'),
+    'antigravity': ('.gemini/config/skills', '.agents/skills', '.gemini/antigravity/skills', '.gemini/antigravity-cli/skills', '.gemini/skills'),
+    'pi': ('.pi/agent/skills', '.agents/skills'),
 }
 MANIFEST_NAME = 'package-manifest.json'
 IS_WINDOWS = os.name == 'nt'
@@ -106,9 +122,63 @@ def select_destination(destination=None, host=None, home_root=None):
         raise InstallError('Choose --destination or --host with --home-root, not both.')
     if destination is not None:
         return selected_target(destination)
+    if host in DEPRECATED_HOST_ALIASES:
+        host = DEPRECATED_HOST_ALIASES[host]
     if host not in HOST_PATHS or home_root is None:
         raise InstallError('Supply --destination, or both --host and --home-root.')
     return selected_target(resolved_root(home_root) / HOST_PATHS[host] / SKILL_NAME)
+
+
+def resolve_host_operation(action, host, home_root):
+    """Resolve target path, active host id, and stderr migration notices."""
+    notices = []
+    home = resolved_root(home_root)
+    if host in DEPRECATED_HOST_ALIASES:
+        canonical = DEPRECATED_HOST_ALIASES[host]
+        primary = selected_target(home / HOST_PATHS[canonical] / SKILL_NAME)
+        legacy_raw = home / LEGACY_HOST_PATHS[host] / SKILL_NAME
+        legacy_exists = os.path.lexists(str(legacy_raw))
+        if action in ('verify', 'uninstall'):
+            if legacy_exists:
+                notices.append(
+                    f'install_skill: note: --host {host} is deprecated because Cursor merged into Grok Build. '
+                    f'Operating on the legacy copy at {legacy_raw}; use --host {canonical} for current installs.'
+                )
+                return selected_target(legacy_raw), canonical, notices
+            notices.append(
+                f'install_skill: note: --host {host} is deprecated because Cursor merged into Grok Build. '
+                f'No legacy copy exists at {legacy_raw}; using --host {canonical} ({primary}).'
+            )
+            return primary, canonical, notices
+        notices.append(
+            f'install_skill: note: --host {host} is deprecated because Cursor merged into Grok Build; '
+            f'redirecting to --host {canonical} ({primary}). Use --host {canonical} directly next time.'
+        )
+        if legacy_exists and os.path.realpath(str(legacy_raw)) != os.path.realpath(str(primary)):
+            notices.append(
+                f'install_skill: note: a legacy copy still exists at {legacy_raw} and was not removed automatically. '
+                f'To remove it after verification, run: python scripts/install_skill.py uninstall --host {host} --home-root "{home_root}"'
+            )
+        return primary, canonical, notices
+
+    if host not in HOST_PATHS:
+        raise InstallError('Supply --destination, or both --host and --home-root.')
+    primary = selected_target(home / HOST_PATHS[host] / SKILL_NAME)
+    if host in LEGACY_HOST_PATHS:
+        legacy_raw = home / LEGACY_HOST_PATHS[host] / SKILL_NAME
+        if action in ('verify', 'uninstall') and not os.path.lexists(str(primary)) and os.path.lexists(str(legacy_raw)):
+            notices.append(
+                f'install_skill: note: no copy exists at {primary}; operating on the v0.5.0 legacy copy at {legacy_raw}. '
+                f'{HOST_NAMES[host]} now installs to ~/{HOST_PATHS[host]}/ so both Agents Window and Terminal UI load the Skill.'
+            )
+            return selected_target(legacy_raw), host, notices
+        if action == 'update' and not os.path.lexists(str(primary)) and os.path.lexists(str(legacy_raw)):
+            notices.append(
+                f'install_skill: note: {HOST_NAMES[host]} moved from ~/{LEGACY_HOST_PATHS[host]}/ to ~/{HOST_PATHS[host]}/. '
+                f'A legacy copy exists at {legacy_raw}; run install --host {host} to install at {primary}, '
+                f'then remove the old copy with: python scripts/install_skill.py uninstall --destination "{legacy_raw}"'
+            )
+    return primary, host, notices
 
 
 def installer_source(entry):
@@ -143,7 +213,9 @@ def other_copies(home_root, host, target):
     """Report copies in the other known user-level directories, read-only."""
     home = resolved_root(home_root)
     own = HOST_PATHS[host]
-    owners = {relative: name for name, relative in HOST_PATHS.items()}
+    owners = {}
+    for name, relative in HOST_PATHS.items():
+        owners.setdefault(relative, name)
     found = []
     for relative in sorted({path for reads in HOST_READS.values() for path in reads}):
         path = home / relative / SKILL_NAME
@@ -662,7 +734,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('install', 'update', 'verify', 'uninstall', 'export'))
     parser.add_argument('--destination', type=Path, help='Exact Skill directory, relative to your current working directory if not absolute.')
-    parser.add_argument('--host', choices=tuple(HOST_PATHS),
+    parser.add_argument('--host', metavar='{' + ','.join(HOST_PATHS) + '}',
                         help='Install into this host\'s user-level directory below --home-root: '
                              + ', '.join(name + ' -> ' + path for name, path in HOST_PATHS.items()) + '.')
     parser.add_argument('--home-root', type=Path, help='Explicit home directory used with --host; no environment variables are changed.')
@@ -674,6 +746,9 @@ def main(argv=None):
                              'with SKILL.md at the top level of the archive.')
     parser.add_argument('--json', action='store_true', help='Print a structured result.')
     args = parser.parse_args(argv)
+    if args.host is not None and args.host not in HOST_PATHS and args.host not in DEPRECATED_HOST_ALIASES:
+        choices = ', '.join(repr(name) for name in HOST_PATHS)
+        parser.error(f'argument --host: invalid choice: {args.host!r} (choose from {choices})')
     if (args.destination is not None and (args.host is not None or args.home_root is not None)
             or args.destination is None and (args.host is None or args.home_root is None)):
         parser.error('choose --destination or both --host and --home-root')
@@ -683,8 +758,13 @@ def main(argv=None):
         parser.error('--backup-existing is only valid with update')
     if args.archive and args.action != 'export':
         parser.error('--archive is only valid with export')
+    notices = []
     try:
-        target = select_destination(args.destination, args.host, args.home_root)
+        effective_host = args.host
+        if args.host is not None:
+            target, effective_host, notices = resolve_host_operation(args.action, args.host, args.home_root)
+        else:
+            target = select_destination(args.destination, args.host, args.home_root)
         source = installer_source(__file__)
         if args.action == 'uninstall':
             result = uninstall(target)
@@ -696,15 +776,22 @@ def main(argv=None):
             result = export(source, target, args.archive)
         else:
             result = install(source, target)
-        if args.host is not None and args.action in ('install', 'update'):
-            result['other_copies'] = other_copies(args.home_root, args.host, target)
+        if effective_host is not None and args.action in ('install', 'update'):
+            result['other_copies'] = other_copies(args.home_root, effective_host, target)
     except (InstallError, OSError) as exc:
         message = str(exc).splitlines()[0]
         if args.json:
-            print(json.dumps({'status': 'refused', 'error': message}, ensure_ascii=False), file=sys.stderr)
+            payload = {'status': 'refused', 'error': message}
+            if notices:
+                payload['notices'] = notices
+            print(json.dumps(payload, ensure_ascii=False), file=sys.stderr)
         else:
+            for notice in notices:
+                print(notice, file=sys.stderr)
             print('install_skill: ' + message, file=sys.stderr)
         return 1
+    for notice in notices:
+        print(notice, file=sys.stderr)
     print(json.dumps(result, ensure_ascii=False) if args.json else describe(result))
     return 0
 

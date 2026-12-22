@@ -243,3 +243,12 @@ def test_deep_package_json_is_a_controlled_input_error(tmp_path):
     assert 'Traceback' not in result.stderr
     assert 'SYNTHETIC_PRIVATE_MARKER' not in result.stderr + result.stdout
     assert manifest.read_text(encoding='utf-8') == data
+
+
+def test_package_json_depth_limit_rejects_excess_nesting(guard):
+    limit = guard.MAX_JSON_DEPTH
+    guard.check_json_depth('[' * limit + '1' + ']' * limit)
+    # Braces inside string literals do not count toward structural depth.
+    guard.check_json_depth('{"key": "' + '[' * (limit + 20) + '"}')
+    with pytest.raises(ValueError):
+        guard.check_json_depth('[' * (limit + 1) + '1' + ']' * (limit + 1))

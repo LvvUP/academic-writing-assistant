@@ -43,3 +43,6 @@ drafts/private/
 /.opencode/
 /.codebuddy/
 /.workbuddy/
+/.gemini/
+/.agent/
+/.pi/

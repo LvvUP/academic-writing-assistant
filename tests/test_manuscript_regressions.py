@@ -410,3 +410,117 @@ def test_word_limit_counts_chinese_characters_and_embedded_numbers():
     assert result[0]['item'].startswith('3 English words')
     assert '9 Chinese characters' in result[0]['item']
     assert any(f['type'] == 'over_word_limit' and f['item'] == '12 / 10' for f in result)
+
+
+def test_ai_cliches_flags_chinese_and_english_hits_with_locations_and_disclaimer():
+    text = (
+        '值得注意的是，该方案赋能了基层治理并奠定了坚实基础。\n'
+        'It is worth noting that we delve into a pivotal, multifaceted tapestry that paves the way.\n'
+        '综上所述，这为后续研究提供了新思路并开辟了新路径。\n'
+    )
+    findings = audit.check_ai_cliches(text)
+    items = [f['item'].lower() for f in findings]
+    for expected in ('值得注意的是', '赋能', '奠定了坚实基础', 'it is worth noting that',
+                     'delve into', 'pivotal', 'multifaceted', 'tapestry', 'paves the way',
+                     '综上所述', '提供了新思路', '开辟了新路径'):
+        assert expected in items, f'Missing expected cliché hit: {expected}'
+    for finding in findings:
+        assert finding['source'] == text[finding['start']:finding['end']]
+        assert finding['line'] in (1, 2, 3)
+        assert '仅作表达自检提示' in finding['note']
+
+
+def test_ai_cliches_skips_code_math_and_comments():
+    text = (
+        '% delve into tapestry\n'
+        '```python\n'
+        'note = "值得注意的是，赋能 pivotal multifaceted"\n'
+        '```\n'
+        '`underscore` and $\\text{paramount}$ are masked.\n'
+        'The cohort included 120 patients across two hospitals.\n'
+    )
+    assert audit.check_ai_cliches(text) == []
+
+
+def test_ai_cliches_quiet_on_multidisciplinary_domain_writing():
+    text = (
+        'We analyzed the energy landscape of protein folding across three temperatures.\n\n'
+        'Urban landscape heterogeneity influenced bird richness in 14 parks.\n\n'
+        'Higher financial leverage was associated with wider credit spreads in the panel.\n\n'
+        '本研究基于 1898 年至 1911 年的档案材料，考察地方商会的组织演变。'
+    )
+    assert audit.check_ai_cliches(text) == []
+
+
+def test_ai_cliches_flags_mechanical_transition_runs_and_ignores_short_pairs():
+    en_sentences = (
+        'Moreover, latency dropped by 12 seconds. '
+        'Furthermore, memory usage remained below 4 GB. '
+        'Additionally, accuracy stayed at 88.4%.'
+    )
+    en_hits = [f for f in audit.check_ai_cliches(en_sentences) if f['type'] == 'mechanical_transition_sentences']
+    assert len(en_hits) == 1
+    assert en_hits[0]['line'] == 1
+    assert '3 consecutive sentences' in en_hits[0]['item']
+
+    zh_paragraphs = (
+        '此外，第一组样本采自北方站点。\n\n'
+        '另外，第二组样本采自南方站点。\n\n'
+        '其次，第三组样本用于敏感性检验。'
+    )
+    zh_hits = [f for f in audit.check_ai_cliches(zh_paragraphs) if f['type'] == 'mechanical_transition_paragraphs']
+    assert len(zh_hits) == 1
+    assert zh_hits[0]['line'] == 1
+    assert '3 consecutive paragraphs' in zh_hits[0]['item']
+
+    short_pair = 'Moreover, latency dropped by 12 ms. Furthermore, memory stayed below 4 GB.'
+    assert audit.check_ai_cliches(short_pair) == []
+
+
+def test_ai_cliches_cli_subsets_and_disclaimer_rendering():
+    sample = 'This study underscores a pivotal finding.'
+    res = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
+                          '--checks', 'style,ai_cliches'],
+                         input=sample, capture_output=True, text=True, encoding='utf-8')
+    assert res.returncode == 0, res.stderr
+    assert 'AI-style clichés and transitions' in res.stdout
+    assert '仅作表达自检提示，不作为 AI 检测分数或质量判定' in res.stdout
+    assert 'underscores' in res.stdout and 'pivotal' in res.stdout
+
+    res_json = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
+                               '--checks', 'all', '--json'],
+                              input=sample, capture_output=True, text=True, encoding='utf-8')
+    assert res_json.returncode == 0, res_json.stderr
+    payload = json.loads(res_json.stdout)
+    assert 'ai_cliches' in payload and len(payload['ai_cliches']) == 2
+
+
+@pytest.mark.parametrize('section', ['results', 'literature_review', 'related_work', 'conclusion'])
+def test_manuscript_audit_accepts_synced_section_names(section):
+    res = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
+                          '--checks', 'claims', '--section', section],
+                         input='We report an observational sample of 40 cases.',
+                         capture_output=True, text=True, encoding='utf-8')
+    assert res.returncode == 0, res.stderr
+    assert f'Section: {section}' in res.stdout
+
+
+def test_latex_table_tabular_figure_definition_minipage_pass_strict():
+    tex = (
+        '\\documentclass{article}\n'
+        '\\begin{document}\n'
+        '\\begin{definition}\nA bounded estimator maps observations to real values.\n\\end{definition}\n'
+        '\\begin{table}\n\\centering\n\\caption{Summary of outcomes.}\n'
+        '\\begin{tabular}{lc}\nMethod & Score \\\\\nBaseline & 0.81 \\\\\n\\end{tabular}\n'
+        '\\end{table}\n'
+        '\\begin{figure}\n\\begin{minipage}{0.45\\linewidth}\n'
+        '\\includegraphics{plot.pdf}\n\\caption{Response curve.}\n'
+        '\\end{minipage}\n\\end{figure}\n'
+        '\\end{document}\n'
+    )
+    _, warnings, _ = mask_prose(tex)
+    assert not any('Environment semantics not interpreted' in w['reason'] for w in warnings), warnings
+    res = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
+                          '--checks', 'claims,ai_cliches', '--strict', '--json'],
+                         input=tex, capture_output=True, text=True, encoding='utf-8')
+    assert res.returncode == 0, res.stdout + res.stderr

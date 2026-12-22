@@ -100,6 +100,65 @@ HEDGE_WORDS = (
     "可能", "或许", "一定程度", "有所", "较为", "往往",
 )
 
+# High-confidence AI-style clichés for expression self-review only.
+# Findings are prompts to look, never an AI-detection score or quality verdict.
+AI_CLICHE_DISCLAIMER = (
+    "仅作表达自检提示，不作为 AI 检测分数或质量判定"
+    "（For expression self-review only; not an AI-detection score or quality verdict）。"
+)
+
+AI_CLICHE_PATTERNS = OrderedDict(
+    (
+        (r"值得注意的是", "常见模板化过渡；建议直接陈述关键观察或改为具体因果/转折关系。"),
+        (r"综上所述", "模板化总结开头；建议直接概括核心结论，删去套话引导。"),
+        (r"总而言之", "模板化总结开头；建议直接给出具体结论或删除。"),
+        (r"不可否认的是|毋庸置疑", "空泛修辞强调；学术写作建议直接给出依据或删去修饰。"),
+        (r"赋能", "泛化热词；建议改为具体动词（如“支持”“促进”“提升……能力”）。如属学科或政策原文专词请保留。"),
+        (r"抓手", "行政/套话隐喻；建议改为具体机制、工具或切入点。如属政策原文引述请保留。"),
+        (r"显著提升了?.{0,12}效能", "泛化夸大套话；建议改为具体指标与变化幅度（注意“显著”需配统计检验）。"),
+        (r"开辟了?(?:一条)?新的?路径|开辟了?新路径", "泛化拔高套话；建议说明具体解决了哪类问题或提供了何种方法。"),
+        (r"提供了?(?:新的?|有益的?)?(?:思路|视角|范式|启示)", "模板化拔高结尾；建议具体说明对哪一研究问题或实践环节的作用。"),
+        (r"奠定了?坚实的?基础", "模板化拔高结尾；建议具体说明为后续哪类研究或应用提供了何种条件。"),
+        (r"具有重要(?:的)?(?:指导意义|参考价值|现实意义)", "空泛意义拔高；建议改为具体贡献或适用边界。"),
+        (r"焕发(?:出)?新的?(?:活力|生机)", "宣传体比喻；建议改为平实的学术描述。"),
+        (r"协同发力|多维赋能|深度融合", "泛化套话组合；建议具体说明各要素的交互机制或作用。如属学科或政策专词请保留。"),
+        (r"\bdelve(?:s|d|ing)?\s+into\b", "Overused AI-style verb; replace with a direct verb such as 'examine', 'analyze', or 'investigate'."),
+        (r"\btapestry\b", "Decorative metaphor; state the concrete structure or relationship instead. Keep if used literally as a domain term (e.g., textiles or art history)."),
+        (r"\btestament\s+to\b", "Promotional cliché; replace with 'evidence of', 'consistent with', or state what the finding shows directly."),
+        (r"\bunderscore(?:s|d|ing)?\b", "Frequent AI-style emphasis verb; consider 'highlight', 'indicate', or state the finding plainly."),
+        (r"\bpivotal\b", "Overused emphasis adjective; explain the specific causal or structural role instead."),
+        (r"\bparamount\b", "Inflated emphasis adjective; state why the factor matters specifically."),
+        (r"\bmultifaceted\b", "Vague catch-all adjective; name the concrete dimensions or factors."),
+        (r"\bintricate\b", "Often decorative; specify what makes the structure or interaction complex. Keep if describing a precise technical or art-historical feature."),
+        (r"\bpave(?:s|d|ing)?\s+the\s+way\b", "Stock closing cliché; specify what follow-up work or application becomes possible."),
+        (r"\bit\s+is\s+worth\s+noting\s+that\b", "Filler opener; cut the wrapper and state the point directly."),
+        (r"\bin\s+the\s+realm\s+of\b", "Wordy AI-style phrasing; replace with 'in' or name the field directly."),
+        (r"\ba\s+myriad\s+of\b", "Inflated quantifier; replace with 'many', 'several', or a concrete count."),
+        (r"\bseamless(?:ly)?\b", "Promotional modifier; describe the actual integration behavior or cut. Keep if used as a literal domain term (e.g., materials/manufacturing)."),
+        (r"\bbolster(?:s|ed|ing)?\b", "Frequent AI-style verb; consider 'support', 'strengthen', or state the measured effect."),
+        (r"\bfoster(?:s|ed|ing)?\b", "Frequent AI-style verb; consider 'promote' or name the concrete mechanism. Keep if used in its literal social/clinical sense (e.g., foster care)."),
+        (r"\bgarner(?:s|ed|ing)?\b", "Stylized AI-leaning verb; replace with 'receive', 'attract', or 'obtain'."),
+        (r"\bmeticulous(?:ly)?\b", "Self-praising modifier; describe the concrete procedure or quality-control steps instead."),
+        (r"\bever[- ]evolving\b", "Stock filler modifier; cut or name the specific change and timeframe."),
+        (r"\bgame[- ]chang(?:er|ing)\b", "Hype phrase; state the concrete capability or measured gain."),
+        (r"\bunleash(?:es|ed|ing)?\b", "Promotional metaphor; use a plain academic verb."),
+        (r"\b(?:evolving|changing|broader|current|rapidly\s+changing|research|academic|technological|competitive)\s+landscape\b", "Metaphorical cliché; name the specific field, literature, or setting. Keep if 'landscape' is a literal domain term (e.g., ecology, energy/fitness landscape)."),
+    )
+)
+
+MECHANICAL_TRANSITION_RE = re.compile(
+    r"^(?:[-*•]\s+)?"
+    r"("
+    r"(?:Moreover|Furthermore|Additionally|In\s+addition|Besides|Consequently|"
+    r"Therefore|Thus|Hence|Nevertheless|Nonetheless|Notably|Importantly|"
+    r"In\s+conclusion|In\s+summary)(?=\s*[,;:]|\s+\S)"
+    r"|Overall(?=\s*,)"
+    r"|(?:此外|另外|其次|再者|与此同时|值得注意的是|综上所述|总而言之)"
+    r"|(?:因此|因而|从而|然而|总之)(?=[，,、：\s])"
+    r")",
+    re.IGNORECASE,
+)
+
 # Word-processor style tokens: accented Latin letters stay inside one word and
 # numbers such as 25, 93.2 or 1,000 count as words, as most submission systems do.
 LATIN_LETTERS = "A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F"
@@ -393,6 +452,100 @@ def check_style(text: str) -> List[Dict]:
     return findings
 
 
+def _paragraph_spans(prose: str):
+    """Yield (start, end, stripped_text) for non-empty blank-line-separated paragraphs."""
+    start = 0
+    for sep in re.finditer(r"\n[ \t]*\n", prose):
+        chunk = prose[start:sep.start()]
+        stripped = chunk.strip()
+        if stripped:
+            lead = len(chunk) - len(chunk.lstrip())
+            trail = len(chunk) - len(chunk.rstrip())
+            yield start + lead, sep.start() - trail, stripped
+        start = sep.end()
+    if start < len(prose):
+        chunk = prose[start:]
+        stripped = chunk.strip()
+        if stripped:
+            lead = len(chunk) - len(chunk.lstrip())
+            trail = len(chunk) - len(chunk.rstrip())
+            yield start + lead, len(prose) - trail, stripped
+
+
+def check_ai_cliches(text: str) -> List[Dict]:
+    """Lightweight self-review prompts for AI-style clichés and mechanical transitions.
+
+    Masks code, math, and comments via mask_prose. Findings are prompts to
+    review phrasing rhythm, never an AI-detection score or quality verdict.
+    """
+    prose = strip_markup(text)
+    findings: List[Dict] = []
+
+    for pattern, guidance in AI_CLICHE_PATTERNS.items():
+        for match in re.finditer(pattern, prose, re.IGNORECASE):
+            findings.append(
+                {
+                    "type": "ai_cliche",
+                    "item": text[match.start():match.end()],
+                    **source_location(text, match.start(), match.end()),
+                    "note": f"{guidance} {AI_CLICHE_DISCLAIMER}",
+                }
+            )
+
+    findings.sort(key=lambda item: (item["start"], item["end"]))
+
+    # Mechanical transition rhythm hints: >=3 consecutive sentences within a
+    # paragraph, or >=3 consecutive paragraphs starting with stock transitions.
+    para_run = []
+
+    def flush_run(run, kind, unit_label):
+        if len(run) < 3:
+            return
+        first_start, first_end, _ = run[0]
+        chain = " → ".join(opener for _, _, opener in run[:5])
+        if len(run) > 5:
+            chain += " → …"
+        findings.append(
+            {
+                "type": kind,
+                "item": f"{chain} ({len(run)} consecutive {unit_label})",
+                **source_location(text, first_start, first_end),
+                "note": (
+                    f"连续 {len(run)} 个{ '句子' if unit_label == 'sentences' else '段落' }以机械过渡词开头；"
+                    "建议交替句式节奏，用主语承接或逻辑推进替代重复连接词。"
+                    f" {AI_CLICHE_DISCLAIMER}"
+                ),
+            }
+        )
+
+    for p_start, p_end, p_text in _paragraph_spans(prose):
+        p_match = MECHANICAL_TRANSITION_RE.match(p_text)
+        if p_match:
+            opener_start = p_start + p_match.start(1)
+            opener_end = p_start + p_match.end(1)
+            para_run.append((opener_start, opener_end, text[opener_start:opener_end]))
+        else:
+            flush_run(para_run, "mechanical_transition_paragraphs", "paragraphs")
+            para_run = []
+
+        sent_run = []
+        for s_rel_start, s_rel_end, s_text in sentence_spans(prose[p_start:p_end]):
+            s_start = p_start + s_rel_start
+            s_match = MECHANICAL_TRANSITION_RE.match(s_text)
+            if s_match:
+                opener_start = s_start + s_match.start(1)
+                opener_end = s_start + s_match.end(1)
+                sent_run.append((opener_start, opener_end, text[opener_start:opener_end]))
+            else:
+                flush_run(sent_run, "mechanical_transition_sentences", "sentences")
+                sent_run = []
+        flush_run(sent_run, "mechanical_transition_sentences", "sentences")
+
+    flush_run(para_run, "mechanical_transition_paragraphs", "paragraphs")
+
+    return findings
+
+
 def check_tense(text: str) -> List[Dict]:
     """Compatibility entry point: tense correctness requires semantic review.
 
@@ -518,6 +671,7 @@ CHECKS: "OrderedDict[str, Callable[[str], List[Dict]]]" = OrderedDict(
         ("abbreviations", check_abbreviations),
         ("claims", check_claims),
         ("style", check_style),
+        ("ai_cliches", check_ai_cliches),
         ("tense", check_tense),
         ("terminology", check_terminology_drift),
     )
@@ -526,23 +680,34 @@ CHECKS: "OrderedDict[str, Callable[[str], List[Dict]]]" = OrderedDict(
 SECTION_NOTES = {
     "abstract": "Abstracts carry the highest claim-inflation risk: they are written "
     "last, under a word limit, and read the most. Verify every claim here is no "
-    "stronger than the results section supports.",
+    "stronger than the reported findings support.",
     "introduction": "Check that the stated gap connects to the contributions, and "
     "that novelty claims are defensible.",
-    "method": "Check symbol definitions and that no architectural detail was supplied "
-    "that the author did not provide.",
-    "experiment": "Check that no metric value, dataset size, or baseline number "
-    "originated anywhere other than the author.",
+    "related_work": "Check that prior scholarship is grouped by theme or approach "
+    "rather than listed without synthesis, and that the gap leads directly to this study.",
+    "literature_review": "Check that prior scholarship is grouped by theme or approach "
+    "rather than listed without synthesis, and that the gap leads directly to this study.",
+    "method": "Check symbol or variable definitions, study design boundaries, and "
+    "that no procedural or analytical detail was supplied that the author did not provide.",
+    "experiment": "Check that every reported measure, sample size, estimate, or "
+    "comparison value originated from the author's materials, and that significance "
+    "wording matches reported tests.",
+    "results": "Check that every reported measure, sample size, estimate, or "
+    "comparison value originated from the author's materials, and that significance "
+    "wording matches reported tests.",
     "discussion": "Hedging is correct here. Check that limitations are real rather "
     "than decorative.",
+    "conclusion": "Check that conclusions stay within the stated scope and evidence "
+    "of the study, without introducing unsupported new claims or inflated closing clichés.",
     "rebuttal": "Check the promised-versus-done distinction: never state that an "
-    "experiment was run or text was added unless the author confirmed it.",
+    "analysis, experiment, or text revision was completed unless the author confirmed it.",
 }
 
 TITLES = {
     "abbreviations": "Abbreviations",
     "claims": "Claim strength",
     "style": "Style and filler",
+    "ai_cliches": "AI-style clichés and transitions",
     "tense": "Tense consistency",
     "terminology": "Terminology drift",
     "length": "Length",
@@ -577,6 +742,9 @@ def render(results: "OrderedDict[str, List[Dict]]", section: Optional[str]) -> s
             continue
         lines.append(f"## {TITLES.get(name, name.title())}")
         lines.append("")
+        if name == "ai_cliches":
+            lines.append(f"> {AI_CLICHE_DISCLAIMER}")
+            lines.append("")
         for finding in findings:
             location = f" (line {finding['line']})" if finding.get("line") else ""
             lines.append(f"- **{markdown_text(finding['item'])}**{location}")
