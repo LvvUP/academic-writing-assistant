@@ -29,7 +29,7 @@ One Skill for Claude Code, Codex, Grok Build, OpenCode, WorkBuddy, Antigravity a
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/fidelity-contract.en.dark.svg">
-    <img src="assets/readme/fidelity-contract.en.svg" width="100%" alt="One informal manuscript passage, two ways to edit it. Unbounded polishing stuffs the prose with AI clichés (“It is worth noting that”, “pivotal”, “dramatically”), drops the hedges “may” and “in some settings”, turns 92.3% into 92% and replaces the method in [12] with “existing methods”. With Academic Writing Assistant the prose is plain and scholarly with no clichés, hedges, the number and the citation stay as written, and the edit explains what changed and what the author should confirm.">
+    <img src="assets/readme/fidelity-contract.en.svg" width="100%" alt="One informal manuscript passage, two ways to edit it. Unbounded polishing stuffs the prose with AI clichés (“It is worth noting that”, “pivotal”), drops the hedges “may” and “in some settings”, turns 92.3% into 92% and replaces the method in [12] with “existing methods”. With Academic Writing Assistant the prose is plain and scholarly with no clichés; hedges, the number and the citation stay as written, and the edit explains what changed and what the author should confirm.">
   </picture>
 </p>
 
