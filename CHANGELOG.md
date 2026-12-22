@@ -2,10 +2,31 @@
 
 **中文** · [English](CHANGELOG_EN.md)
 
-## 未发布
+## 0.6.0
 
-- README：示意图改为原文与两种改法上下对照，并提供深色版本；效果示例完整展示历史学、化学与材料两例，其余折叠，每个示例都对照一种常见的错误改法。
-- 更新记录提供中文与英文两个版本。
+_发布日期：2026-12-22_
+
+新增自然学术表达（去 AI 味）规则与自检项，强化长文一致性、审稿回复与 LaTeX/Markdown 标记保护，正式支持 7 个平台（新增 Antigravity 与 Pi，原 Cursor 归并至 Grok Build）。
+
+### 写作能力
+
+- **自然学术表达（去 AI 味）**：将自然学术表达升格为与保真契约并列的核心准则；精简 `SKILL.md` 与 `references/` 之间的重复规则并优化触发描述。
+- **中英文去 AI 味细则与示例**：在中英文写作指南、写作工作流与质量清单中新增高频 AI 套话对照表与结构级改写准则（去空洞过渡、破机械排比、删段尾拔高，同时不删承重限定词、不虚构细节），新增多学科中英去 AI 味合成示例 [examples/de-ai-polishing.md](examples/de-ai-polishing.md)。
+- **长文跨章节一致性**：新增分段长文状态卡与四维核对表（术语/缩写首次定义位置、数学符号与量纲、核心数值跨节一致性、按句子功能的时态规则）。
+- **审稿回复强化**：新增中英文“过度讨好/卑微道歉腔 → 不卑不亢同行学者语气”对照表、标准化逐条回应模板（意见、回应、修改位置与前后对照、状态），并在 [examples/reviewer-response.md](examples/reviewer-response.md) 补充有据礼貌反驳的多学科合成示例。
+- **LaTeX / Markdown 标记保护**：补充 `\cite{}`、`\ref{}`/`\eqref{}`/`\cref{}`、`tabular`/`booktabs` 对齐符、公式符号下标与 Markdown 表格/脚注保护禁令，明确中英互译时引用随语义分句锚定原则。
+
+### 核查脚本
+
+- **`manuscript_audit.py` 新增 `--checks ai_cliches`**：轻量自检中英文高频 AI 套话与连续机械过渡（≥3 句或 ≥3 段），输出行号、片段与自然改写方向（仅作表达自检提示，不作为 AI 检测分数或质量判定）；同步 `--section` 选项，补齐 `results`、`literature_review`、`conclusion`。
+- **LaTeX 表图环境支持**：`prose_utils.py` 将 `table`、`tabular`、`figure`、`definition`、`minipage` 纳入正文提取范围，避免含表格与图注的 LaTeX 稿件在 `--strict` 模式下误报覆盖不足。
+- **脚本健壮性**：`check_delivery.py` 增加显式 JSON 嵌套深度校验，保持 Python 3.9–3.14 行为一致；`skill_lint.py` 补全全部 20 个参考文件校验。
+
+### 平台、安装与文档
+
+- **正式支持 7 个平台**：新增 **Antigravity**（`--host antigravity` → `~/.gemini/config/skills/`）与 **Pi**（`--host pi` → `~/.pi/agent/skills/`）；原 Cursor 归并至 **Grok Build**，`--host grok-build` 默认安装至双端共读目录 `~/.agents/skills/`（同时兼容 Agents Window 与 Terminal UI）。`--host cursor` 保留为弃用兼容别名并支持旧副本清理，同时兼容 v0.5.0 安装在 `~/.grok/skills/` 的旧副本。
+- **双语文档与示意图更新**：README 示意图改为原文与两种改法上下对照并提供深浅双色版本，效果示例完整展示历史学、化学与材料两例并补充去 AI 味折叠示例；中英文 README、安装指南、兼容说明、脚本文档、更新日志与社交预览图全面同步至 7 平台，补充各平台加载验证、多工具共用目录建议与升级迁移步骤。
+- **开发依赖按 Python 版本固定**：`requirements-dev.txt` 与许可说明同步更新 PyYAML（6.0.3 / 6.0.4）与 packaging（26.3 / 26.4）的 Python 版本环境标记。
 
 ## 0.5.0
 

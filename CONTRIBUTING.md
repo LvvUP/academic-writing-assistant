@@ -35,7 +35,7 @@ python -B skills/academic-writing-assistant/scripts/skill_lint.py .
 
 ### 发布新版本（维护者）
 
-版本号写在 `SKILL.md` 的 `metadata.version`、`.codex-plugin/plugin.json`、`ROADMAP.md`、`docs/licensing.md` 和两份 `THIRD_PARTY_NOTICES.md` 中，发布前保持一致，并在 `CHANGELOG.md` 和 `CHANGELOG_EN.md` 中写明变化。合并到 main 后创建 `v<版本号>` 标签和 GitHub Release，并把下面命令生成的 `academic-writing-assistant.zip` 作为附件上传，供通过上传技能包安装的平台直接下载：
+版本号分布在以下 9 个文件中，发布前保持一致：`skills/academic-writing-assistant/SKILL.md`（`metadata.version`）、`.codex-plugin/plugin.json`、`ROADMAP.md`、`docs/licensing.md`、`docs/installation.md`、`README.md`、`README_EN.md` 以及根目录和独立 Skill 包内的两份 `THIRD_PARTY_NOTICES.md`（两份内容须保持字节一致），并在 `CHANGELOG.md` 和 `CHANGELOG_EN.md` 中写明变化。合并到 main 后创建 `v<版本号>` 标签和 GitHub Release，并把下面命令生成的 `academic-writing-assistant.zip` 作为附件上传，供通过上传技能包安装的平台直接下载：
 
 ```sh
 python -B scripts/install_skill.py export --destination /path/to/output/academic-writing-assistant --archive
@@ -69,4 +69,4 @@ python -B skills/academic-writing-assistant/scripts/skill_lint.py .
 
 Keep `SKILL.md` lean, put detailed rules in `references/`, update the package manifest when adding distributed files, and keep both READMEs and the logo intact.
 
-Maintainers: when publishing a release, keep the version consistent across the files listed in the Chinese section, describe the changes in both `CHANGELOG.md` and `CHANGELOG_EN.md`, tag `v<version>`, and attach the `academic-writing-assistant.zip` produced by `scripts/install_skill.py export --archive` to the GitHub Release.
+Maintainers: when publishing a release, keep the version consistent across all 9 files listed in the Chinese section (`SKILL.md`, `.codex-plugin/plugin.json`, `ROADMAP.md`, `docs/licensing.md`, `docs/installation.md`, `README.md`, `README_EN.md`, and both `THIRD_PARTY_NOTICES.md` files, which must stay byte-identical), describe the changes in both `CHANGELOG.md` and `CHANGELOG_EN.md`, tag `v<version>`, and attach the `academic-writing-assistant.zip` produced by `scripts/install_skill.py export --archive` to the GitHub Release.

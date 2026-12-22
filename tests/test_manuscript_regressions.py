@@ -410,3 +410,240 @@ def test_word_limit_counts_chinese_characters_and_embedded_numbers():
     assert result[0]['item'].startswith('3 English words')
     assert '9 Chinese characters' in result[0]['item']
     assert any(f['type'] == 'over_word_limit' and f['item'] == '12 / 10' for f in result)
+
+
+def test_ai_cliches_flags_chinese_and_english_hits_with_locations_and_disclaimer():
+    text = (
+        '值得注意的是，该方案赋能了基层治理并奠定了坚实基础。\n'
+        'It is worth noting that we delve into a pivotal, multifaceted tapestry that paves the way.\n'
+        '综上所述，这为后续研究提供了新思路并开辟了新路径。\n'
+    )
+    findings = audit.check_ai_cliches(text)
+    items = [f['item'].lower() for f in findings]
+    for expected in ('值得注意的是', '赋能', '奠定了坚实基础', 'it is worth noting that',
+                     'delve into', 'pivotal', 'multifaceted', 'tapestry', 'paves the way',
+                     '综上所述', '提供了新思路', '开辟了新路径'):
+        assert expected in items, f'Missing expected cliché hit: {expected}'
+    for finding in findings:
+        assert finding['source'] == text[finding['start']:finding['end']]
+        assert finding['line'] in (1, 2, 3)
+        assert '仅作表达自检提示' in finding['note']
+
+
+def test_ai_cliches_skips_code_math_and_comments():
+    text = (
+        '% delve into tapestry\n'
+        '```python\n'
+        'note = "值得注意的是，赋能 pivotal multifaceted"\n'
+        '```\n'
+        '`underscore` and $\\text{paramount}$ are masked.\n'
+        'The cohort included 120 patients across two hospitals.\n'
+    )
+    assert audit.check_ai_cliches(text) == []
+
+
+def test_ai_cliches_quiet_on_multidisciplinary_domain_writing():
+    text = (
+        'We analyzed the energy landscape of protein folding across three temperatures.\n\n'
+        'Urban landscape heterogeneity influenced bird richness in 14 parks.\n\n'
+        'Higher financial leverage was associated with wider credit spreads in the panel.\n\n'
+        '本研究基于 1898 年至 1911 年的档案材料，考察地方商会的组织演变，并提供理论范式与分析视角。'
+    )
+    assert audit.check_ai_cliches(text) == []
+
+
+def test_ai_cliches_notes_preserve_domain_literal_uses():
+    hits = {f['item'].lower(): f['note'] for f in audit.check_ai_cliches('The pivotal study underscores this point.')}
+    assert 'pivotal trial' in hits['pivotal']
+    assert "'_'" in hits['underscores']
+    assert "'show'" in hits['underscores']
+    assert "'highlight'" not in hits['underscores']
+
+
+def test_ai_cliches_catches_english_ing_participles_and_plural_game_changers():
+    text = (
+        'This paper is delving into the problem, underscoring the broader claim, '
+        'and paving the way for game-changers in imaging.'
+    )
+    items = [f['item'].lower() for f in audit.check_ai_cliches(text)]
+    assert items == ['delving into', 'underscoring', 'paving the way', 'game-changers']
+
+
+def test_ai_cliches_flags_mechanical_transition_runs_and_ignores_short_pairs():
+    en_sentences = (
+        'Moreover, latency dropped by 12 seconds. '
+        'Furthermore, memory usage remained below 4 GB. '
+        'Additionally, accuracy stayed at 88.4%.'
+    )
+    en_hits = [f for f in audit.check_ai_cliches(en_sentences) if f['type'] == 'mechanical_transition_sentences']
+    assert len(en_hits) == 1
+    assert en_hits[0]['line'] == 1
+    assert '3 consecutive sentences' in en_hits[0]['item']
+
+    zh_paragraphs = (
+        '此外，第一组样本采自北方站点。\n\n'
+        '另外，第二组样本采自南方站点。\n\n'
+        '其次，第三组样本用于敏感性检验。'
+    )
+    zh_hits = [f for f in audit.check_ai_cliches(zh_paragraphs) if f['type'] == 'mechanical_transition_paragraphs']
+    assert len(zh_hits) == 1
+    assert zh_hits[0]['line'] == 1
+    assert '3 consecutive paragraphs' in zh_hits[0]['item']
+
+    short_pair = 'Moreover, latency dropped by 12 ms. Furthermore, memory stayed below 4 GB.'
+    assert audit.check_ai_cliches(short_pair) == []
+
+    # Ordinary Chinese words starting with 此外/另外/其次/首先/最后 without transition punctuation must not false-positive.
+    non_transitions = '首先考虑边界条件。此外部验证结果稳定。另外一种方法更快。其次序为升序。最后一步是校准。'
+    assert audit.check_ai_cliches(non_transitions) == []
+
+    # Full Chinese 首先/其次/此外/最后 chains (>=3) trigger; normal 2-step pairs stay quiet.
+    zh_chain_3 = '首先，我们收集了三个站点的样本。其次，对缺失值进行了插补。最后，比较了不同分组的均值。'
+    zh_chain_4 = '首先，收集样本。其次，清洗数据。此外，检验稳健性。最后，汇总结果。'
+    zh_pair = '首先，收集样本。最后，汇总结果。'
+    hits_3 = [f for f in audit.check_ai_cliches(zh_chain_3) if f['type'] == 'mechanical_transition_sentences']
+    hits_4 = [f for f in audit.check_ai_cliches(zh_chain_4) if f['type'] == 'mechanical_transition_sentences']
+    assert len(hits_3) == 1 and '3 consecutive sentences' in hits_3[0]['item']
+    assert len(hits_4) == 1 and '4 consecutive sentences' in hits_4[0]['item']
+    assert audit.check_ai_cliches(zh_pair) == []
+
+
+def test_ai_cliches_deduplicates_overlapping_matches():
+    findings = audit.check_ai_cliches('该机制实现了多维赋能。')
+    assert [f['item'] for f in findings] == ['多维赋能']
+
+
+def test_ai_cliches_cli_subsets_and_disclaimer_rendering():
+    sample = 'This study underscores a pivotal finding.'
+    res = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
+                          '--checks', 'style,ai_cliches'],
+                         input=sample, capture_output=True, text=True, encoding='utf-8')
+    assert res.returncode == 0, res.stderr
+    assert 'AI-style clichés and transitions' in res.stdout
+    assert '仅作表达自检提示，不作为 AI 检测分数或质量判定' in res.stdout
+    assert 'underscores' in res.stdout and 'pivotal' in res.stdout
+
+    res_json = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
+                               '--checks', 'all', '--json'],
+                              input=sample, capture_output=True, text=True, encoding='utf-8')
+    assert res_json.returncode == 0, res_json.stderr
+    payload = json.loads(res_json.stdout)
+    assert 'ai_cliches' in payload and len(payload['ai_cliches']) == 2
+
+
+@pytest.mark.parametrize('section', ['results', 'literature_review', 'related_work', 'conclusion'])
+def test_manuscript_audit_accepts_synced_section_names(section):
+    res = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
+                          '--checks', 'claims', '--section', section],
+                         input='We report an observational sample of 40 cases.',
+                         capture_output=True, text=True, encoding='utf-8')
+    assert res.returncode == 0, res.stderr
+    assert f'Section: {section}' in res.stdout
+
+
+def test_latex_table_tabular_figure_definition_minipage_pass_strict():
+    tex = (
+        '\\documentclass{article}\n'
+        '\\begin{document}\n'
+        '\\begin{definition}\nA bounded estimator maps observations to real values.\n\\end{definition}\n'
+        '\\begin{table}\n\\centering\n\\caption{Summary of outcomes.}\n'
+        '\\begin{tabular}{lc}\nMethod & Score \\\\\nBaseline & 0.81 \\\\\n\\end{tabular}\n'
+        '\\end{table}\n'
+        '\\begin{figure}\n\\begin{minipage}{0.45\\linewidth}\n'
+        '\\includegraphics{plot.pdf}\n\\caption{Response curve.}\n'
+        '\\end{minipage}\n\\end{figure}\n'
+        '\\end{document}\n'
+    )
+    _, warnings, _ = mask_prose(tex)
+    assert not any('Environment semantics not interpreted' in w['reason'] for w in warnings), warnings
+    res = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
+                          '--checks', 'claims,ai_cliches', '--strict', '--json'],
+                         input=tex, capture_output=True, text=True, encoding='utf-8')
+    assert res.returncode == 0, res.stdout + res.stderr
+
+
+def test_latex_table_figure_layout_args_are_masked_from_length_and_abbreviations():
+    tex = (
+        '\\documentclass{article}\n'
+        '\\begin{document}\n'
+        '\\begin{table}[htbp]\n'
+        '\\begin{tabular}{LLCC}\n'
+        'Alpha & Beta \\\\\n'
+        '\\end{tabular}\n'
+        '\\end{table}\n'
+        '\\begin{figure}[t]\n'
+        '\\begin{minipage}[t]{0.45\\linewidth}\n'
+        '\\begin{tabular*}{\\textwidth}[b]{LLCC}\n'
+        'Gamma & Delta \\\\\n'
+        '\\end{tabular*}\n'
+        '\\end{minipage}\n'
+        '\\end{figure}\n'
+        '\\end{document}\n'
+    )
+    prose, warnings, _ = mask_prose(tex)
+    assert warnings == []
+    for leaked in ('htbp', 'LLCC', '0.45', 'linewidth', 'textwidth'):
+        assert leaked not in prose
+    assert audit.check_abbreviations(tex) == []
+    length_summary = audit.check_length(tex, None, None, False)[0]['item']
+    assert length_summary.startswith('4 English words'), length_summary
+
+
+def test_latex_tabularx_cmidrule_multicolumn_multirow_pass_strict_and_preserve_cell_prose():
+    tex = (
+        '\\documentclass{article}\n'
+        '\\begin{document}\n'
+        '\\begin{table}[htbp]\n'
+        '\\begin{tabularx}{\\textwidth}{lXX}\n'
+        '\\toprule\n'
+        '\\multicolumn{2}{c}{Group Header} & Score \\\\\n'
+        '\\cmidrule(lr){1-2}\n'
+        '\\multirow[t]{2}[1]{1.5cm}[1mm]{Cohort} & Alpha & 0.85 \\\\\n'
+        ' & Beta & 0.89 \\\\\n'
+        '\\bottomrule\n'
+        '\\end{tabularx}\n'
+        '\\end{table}\n'
+        '\\end{document}\n'
+    )
+    prose, warnings, _ = mask_prose(tex)
+    assert warnings == []
+    for leaked in ('htbp', 'lXX', 'lr', '1-2', '1.5cm', '1mm'):
+        assert leaked not in prose
+    for kept in ('Group Header', 'Score', 'Cohort', 'Alpha', 'Beta'):
+        assert kept in prose
+    assert audit.check_abbreviations(tex) == []
+    length_summary = audit.check_length(tex, None, None, False)[0]['item']
+    assert length_summary.startswith('8 English words'), length_summary
+    res = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
+                          '--checks', 'all', '--strict', '--json'],
+                         input=tex, capture_output=True, text=True, encoding='utf-8')
+    assert res.returncode == 0, res.stdout + res.stderr
+
+
+def test_latex_command_optional_arguments_are_not_rescanned():
+    tex = (
+        '\\documentclass{article}\n'
+        '\\begin{document}\n'
+        '\\section[Overview of $x_1$]{Overview of $x_1$}\n'
+        '\\begin{table}\n'
+        '\\caption[Effect of \\mycustommacro]{Full caption text.}\n'
+        '\\begin{tabular}{lc}\n'
+        '\\midrule[\\heavyrulewidth]\n'
+        'Method & Score \\\\\n'
+        '\\end{tabular}\n'
+        '\\end{table}\n'
+        '\\end{document}\n'
+    )
+    _, warnings, excluded = mask_prose(tex)
+    assert warnings == []
+    math_spans = [tex[s['start']:s['end']] for s in excluded if s['kind'] == 'math']
+    assert math_spans == ['$x_1$']
+
+    # Optional short title math must not leak as statistical evidence into check_claims.
+    claim_tex = '\\section[Summary $p < 0.05$]{Main results}\nOur method significantly improves accuracy.\n'
+    assert len(significance(claim_tex)) == 1
+
+    res = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
+                          '--checks', 'all', '--strict', '--json'],
+                         input=tex, capture_output=True, text=True, encoding='utf-8')
+    assert res.returncode == 0, res.stdout + res.stderr

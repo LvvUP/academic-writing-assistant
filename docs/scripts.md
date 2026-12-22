@@ -39,15 +39,18 @@ python3 -B <skill-root>/scripts/fidelity_check.py --before original.tex --after 
 
 ```sh
 python3 -B <skill-root>/scripts/manuscript_audit.py draft.tex --checks abbreviations,claims --json
+python3 -B <skill-root>/scripts/manuscript_audit.py draft.md --checks style,ai_cliches
 python3 -B <skill-root>/scripts/manuscript_audit.py abstract.txt --section abstract --limit-words 250 --strict
 python3 -B <skill-root>/scripts/manuscript_audit.py highlights.txt --limit-chars 85 --per-line --strict
 ```
 
-正文环境和文本格式命令的内容保留；数学、代码与注释按静态策略遮蔽，原文位置保持对应。未知或不完整构造报告覆盖限制。
+正文环境和文本格式命令的内容保留（含 `table`、`tabular`、`figure`、`definition`、`minipage` 等常见 LaTeX 表图与定义环境）；数学、代码与注释按静态策略遮蔽，原文位置保持对应。未知或不完整构造报告覆盖限制。
 
 - 缩写：启发式检查首次使用/定义及单次使用，不等于数学符号定义检查。
 - 主张：在当前句子/分句中查找统计依据线索；其他段落的 p 值、标准差或置信区间不能替该主张作证。“当前材料未见依据”不表示作者未做检验。
-- 文风与术语：提示可疑冗余和配置的英文用法差异，修改仍需判断原义。
+- 文风与术语（`style`）：提示可疑冗余和配置的英文用法差异，修改仍需判断原义。
+- AI 套话与机械过渡自检（`ai_cliches`）：纳入 `--checks all`，也可单独指定 `--checks ai_cliches` 或组合使用（如 `--checks style,ai_cliches`）。基于静态正则扫描两类特征：(1) 中英文高频 AI 模板套话（经正文遮蔽自动跳过代码、公式与注释，对可能属于学科专词的命中附加保留提醒）；(2) 连续 3 句或连续 3 段以机械过渡词（如 `Moreover`/`Furthermore`/`Additionally` 或“此外”“另外”“综上所述”）开头时的节奏提示。每条命中输出精准行号、片段与自然改写方向。**该检查仅作表达自检提示，不作为 AI 检测分数或质量判定。**
+- 章节要素提示（`--section`）：已与 `structure_checker.py` 同步，支持 `abstract`、`introduction`、`literature_review`（兼容 `related_work`）、`method`、`results`（兼容 `experiment`）、`discussion`、`conclusion`，适配多学科写作结构。
 - 时态：自动时态审计目前 **NOT RUN**；正常方法现在时与实验过去时混用不报错。显式请求 `--checks tense` 会报告未实现覆盖，严格模式退出 1。
 
 词数按报告列出的口径估算：英文词含数字（如 25、93.2），带重音符号的拉丁字母词计为一个词，中文按汉字逐字计数；字符上限含空格，逐行模式分别核对各行。它们不是所有投稿系统的统一计数算法。85 字符仅在目标要求适用时使用，政策范围见 [policy-sources.md](../skills/academic-writing-assistant/references/policy-sources.md)。

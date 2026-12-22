@@ -18,6 +18,7 @@ import subprocess
 import sys
 
 MAX_TEXT_BYTES = 2 * 1024 * 1024
+MAX_JSON_DEPTH = 64
 PRIVATE_PARTS = {'.internal', '.local', '.venv', 'venv', '__pycache__', '.pytest_cache',
                  'private', 'manuscripts', 'raw-reviews', 'node_modules'}
 SECRET_NAMES = {'id_rsa', 'id_ed25519', 'credentials.json', 'service-account.json',
@@ -200,6 +201,29 @@ def unique_object(pairs):
     return result
 
 
+def check_json_depth(text, max_depth=MAX_JSON_DEPTH):
+    """Reject excessively nested JSON before parsing, independent of Python version."""
+    depth = 0
+    in_string = False
+    escape = False
+    for char in text:
+        if in_string:
+            if escape:
+                escape = False
+            elif char == '\\':
+                escape = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in '{[':
+            depth += 1
+            if depth > max_depth:
+                raise ValueError('Package manifest nesting exceeds parser limits.')
+        elif char in '}]':
+            depth = max(0, depth - 1)
+
+
 def check_package(root):
     root = Path(root).absolute()
     if not safe_directory(root):
@@ -210,8 +234,10 @@ def check_package(root):
     if not regular_inside(root, manifest_path) or manifest_path.stat().st_size > MAX_TEXT_BYTES:
         issue(report, 'package-manifest.json', 'unsafe_manifest')
         return report
+    raw_text = read_regular(root, manifest_path).decode('utf-8-sig')
+    check_json_depth(raw_text)
     try:
-        data = json.loads(read_regular(root, manifest_path).decode('utf-8-sig'), object_pairs_hook=unique_object)
+        data = json.loads(raw_text, object_pairs_hook=unique_object)
     except RecursionError:
         raise ValueError('Package manifest nesting exceeds parser limits.') from None
     if (not isinstance(data, dict) or set(data) != {'format', 'skill', 'files'}

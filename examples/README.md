@@ -5,10 +5,11 @@
 | 示例 | 主要展示 |
 |---|---|
 | [中文论文润色](polishing-zh.md) | 改善表达，不增加对照对象或数值 |
+| [去 AI 味与自然学术表达](de-ai-polishing.md) | 多学科中英去 AI 味前后对照（删套话、破机械结构、守保真红线） |
 | [中译英](translation-cn-en.md) | 术语表、无依据的“重要意义”用占位保留 |
 | [摘要写作](abstract-writing.md) | 实验尚未完成时如何起草摘要 |
 | [引言写作](introduction-writing.md) | 只有少量材料时的结构与占位 |
-| [审稿回复](reviewer-response.md) | 区分已完成修改、作者计划与建议 |
+| [审稿回复](reviewer-response.md) | 区分已完成修改、作者计划与建议，同行学者语气与有据礼貌反驳 |
 | [从表格核对主张](claim-evidence.md) | 用实际表格核对“最佳”“提升”等表述 |
 | [术语一致性](terminology-check.md) | 同一概念的不同说法与不同概念的区分 |
 | [三种修改力度](writing-modes.md) | 快速润色、标准修订、深度结构审阅 |

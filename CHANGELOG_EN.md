@@ -2,10 +2,31 @@
 
 [中文](CHANGELOG.md) · **English**
 
-## Unreleased
+## 0.6.0
 
-- README: the illustration now sets one passage against two edits and has a dark variant; two examples (history, and chemistry and materials) are shown in full and the rest are folded, each set against a common wrong edit.
-- The changelog is now available in Chinese and in English.
+_Released: 2026-12-22_
+
+Adds natural scholarly prose (de-AI) rules and a lightweight cliché self-check, strengthens long-manuscript consistency, reviewer responses and LaTeX/Markdown markup protection, and expands official support to 7 platforms (adding Antigravity and Pi, and folding Cursor into Grok Build).
+
+### Writing
+
+- **Natural scholarly prose (de-AI)**: elevates natural academic expression alongside the fidelity contract; trims redundant rules across `SKILL.md` and `references/` and refines the trigger description.
+- **Bilingual de-AI guidance and examples**: adds Chinese and English AI-cliché replacement tables and structural rewriting rules (cutting empty transitions, mechanical lists and inflated paragraph endings without dropping load-bearing hedges or inventing details) to the style guides, workflows and checklist, plus multi-discipline bilingual comparisons in [examples/de-ai-polishing.md](examples/de-ai-polishing.md).
+- **Long-manuscript cross-chapter consistency**: adds a segmented draft state card and four-way consistency checklist (first definitions of terms/abbreviations, math symbols and units, core numbers across abstract/results/tables/conclusion, and function-based tense rules).
+- **Stronger reviewer responses**: adds bilingual tone-calibration tables (replacing overly apologetic or flattering phrasing with peer-to-peer scholarly wording), a standardized point-by-point template (Comment → Response → Revision with location and before/after → Status), and respectful evidence-based disagreement examples in [examples/reviewer-response.md](examples/reviewer-response.md).
+- **LaTeX and Markdown markup protection**: adds explicit guardrails for `\cite{}`, `\ref{}`/`\eqref{}`/`\cref{}`, `tabular`/`booktabs` alignment, math symbols/subscripts, and Markdown tables/footnotes, plus semantic clause anchoring for citations during CN↔EN translation.
+
+### Check scripts
+
+- **New `--checks ai_cliches` in `manuscript_audit.py`**: flags high-confidence Chinese and English AI clichés and runs of repetitive transitions (≥3 consecutive sentences or paragraphs), reporting line numbers, snippets and rewrite directions (a lightweight expression self-check hint, not an AI-detection score or quality rating). Also syncs `--section` with `structure_checker.py` by adding `results`, `literature_review` and `conclusion`.
+- **LaTeX float and table environments**: `prose_utils.py` includes `table`, `tabular`, `figure`, `definition` and `minipage` in extracted prose so manuscripts containing floats and tables no longer trigger false coverage warnings under `--strict`.
+- **Script robustness**: `check_delivery.py` adds an explicit JSON nesting-depth check for consistent behavior across Python 3.9–3.14; `skill_lint.py` validates all 20 reference files.
+
+### Platforms, installation and documentation
+
+- **7 officially supported platforms**: adds **Antigravity** (`--host antigravity` → `~/.gemini/config/skills/`) and **Pi** (`--host pi` → `~/.pi/agent/skills/`); merges Cursor into **Grok Build** and installs `--host grok-build` to `~/.agents/skills/` (the shared directory read by both Agents Window and Terminal UI). `--host cursor` remains as a deprecated compatibility alias with migration notices and cleanup support, and v0.5.0 copies in `~/.grok/skills/` remain supported during migration.
+- **Bilingual docs and visual assets**: the README illustration sets one passage against two edits in light and dark variants, with full history and chemistry examples plus a folded de-AI comparison; Chinese and English READMEs, installation guide, compatibility notes, script docs, bilingual changelogs and the social preview are updated for 7 platforms, with per-platform verification steps, multi-agent sharing advice and migration instructions.
+- **Version-marked dev dependencies**: `requirements-dev.txt` and licensing notes pin PyYAML (6.0.3 / 6.0.4) and packaging (26.3 / 26.4) by Python version to stay compatible across Python 3.9–3.14.
 
 ## 0.5.0
 

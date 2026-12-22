@@ -22,10 +22,11 @@ from check_utils import configure_cli_streams
 REQUIRED_REFERENCES = [
     'task-router.md', 'field-adapter.md', 'writing-workflows.md', 'style-guide-zh.md',
     'style-guide-en.md', 'output-templates.md', 'quality-checklist.md', 'examples.md',
-    'fidelity-protocol.md', 'citation-safety.md', 'reviewer-response.md',
+    'fidelity-protocol.md', 'citation-safety.md', 'citation-formats.md', 'reviewer-response.md',
     'terminology.md', 'submission-package.md', 'latex-and-formats.md', 'consistency-pass.md',
-    'workflow-context.md', 'research-types.md', 'policy-sources.md',
+    'thesis-and-proposals.md', 'workflow-context.md', 'research-types.md', 'policy-sources.md',
 ]
+SEMVER_RE = re.compile(r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?')
 REQUIRED_SCRIPTS = ['fidelity_check.py', 'manuscript_audit.py', 'terminology_checker.py',
                     'structure_checker.py', 'skill_lint.py', 'fidelity_parser.py', 'prose_utils.py',
                     'check_utils.py', 'section_audit.py', 'term_consistency_check.py']
@@ -133,6 +134,9 @@ def validate_frontmatter(text, directory_name):
     if 'metadata' in data and (not isinstance(data['metadata'], dict) or not all(
         isinstance(k, str) and isinstance(v, str) for k, v in data['metadata'].items())):
         failures.append('metadata must map strings to strings.')
+    elif isinstance(data.get('metadata'), dict) and 'version' in data['metadata']:
+        if not SEMVER_RE.fullmatch(data['metadata']['version']):
+            failures.append('metadata.version must use semantic versioning.')
     allowed = {'name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'}
     if set(data) - allowed:
         failures.append('Host-specific frontmatter fields need an explicit compatibility decision: ' + ', '.join(sorted(set(data) - allowed)))
@@ -219,7 +223,7 @@ def validate_manifest(path, root):
     if data.get('name') != 'academic-writing-assistant':
         failures.append('plugin.json name must remain academic-writing-assistant.')
     version = data.get('version')
-    if not isinstance(version, str) or not re.fullmatch(r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?', version):
+    if not isinstance(version, str) or not SEMVER_RE.fullmatch(version):
         failures.append('plugin version must use semantic versioning.')
     resource = data.get('skills')
     if isinstance(resource, str):

@@ -50,12 +50,21 @@ L1 简短汇总，只有实际逐项追踪时才给数量。已有清楚文本�
 ## Reviewer response
 
 ```text
-Comment: [用户提供的审稿意见，保持其含义及标识]
-Response: [作者已确认立场与证据；未知事实显式占位]
-Revision: [已确认完成的修改与真实位置；未完成则不写已完成]
+Comment [原编号；无原编号时标明整理编号]:
+> [用户提供的审稿意见，保持其含义及标识]
+
+Response:
+[不卑不亢的同行学者语气：直接表态（同意 / 部分同意 / 有据礼貌不同意）+ 核心依据；未知事实显式占位]
+
+Revision:
+- Location: [真实章节 / 页码 / 行号 / 表图号；未改稿时写“No manuscript change”并说明原因]
+- Before: "[修改前原文片段]"
+- After: "[修改后修订片段]"
+
+Status: [Completed / Planned (author-confirmed) / No text change (with rationale) / Pending author input]
 ```
 
-确认计划可用 will；只是建议的行动放在正文外并标建议，不能替作者承诺。参见 [reviewer-response.md](reviewer-response.md)。
+确认计划可用 `will`；只是建议的行动放在正文外并标建议，不能替作者承诺。语气校准与有据反驳见 [reviewer-response.md](reviewer-response.md)。
 
 ## Title candidates
 
@@ -63,7 +72,7 @@ Revision: [已确认完成的修改与真实位置；未完成则不写已完成
 
 ## Consistency and terminology
 
-优先报告主张冲突，再按术语、缩写、符号、时态、引用和数值归类。给真实位置与短引文；说明已读范围和工具检查范围。术语是否同义未知时写“需确认”，不自动按频率统一。
+优先报告主张与数值冲突，再按 [consistency-pass.md](consistency-pass.md) 的「分段长文状态卡」与「四维跨章节核对表」（术语/缩写首次定义、数学符号与量纲、核心数值跨节核对、按句子功能的时态规则）归类报告。给出真实位置与短引文，明确已读范围、机械检查范围与未覆盖部分；术语是否同义未知时标“需确认”，不按出现频次自动统一。
 
 ## Submission materials
 
