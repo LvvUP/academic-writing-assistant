@@ -29,11 +29,11 @@ One Skill for Claude Code, Codex, Grok Build, OpenCode, WorkBuddy, Antigravity a
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/fidelity-contract.en.dark.svg">
-    <img src="assets/readme/fidelity-contract.en.svg" width="100%" alt="One informal manuscript passage, two ways to edit it. Unbounded polishing sounds more professional but drops the hedges “may” and “in some settings”, turns 92.3% into 92% and replaces the method in [12] with “existing methods”. With Academic Writing Assistant the language becomes just as professional while hedges, the number and the citation stay as written, and the edit explains what changed and what the author should confirm.">
+    <img src="assets/readme/fidelity-contract.en.svg" width="100%" alt="One informal manuscript passage, two ways to edit it. Unbounded polishing stuffs the prose with AI clichés (“It is worth noting that”, “pivotal”), drops the hedges “may” and “in some settings”, turns 92.3% into 92% and replaces the method in [12] with “existing methods”. With Academic Writing Assistant the prose is plain and scholarly with no clichés; hedges, the number and the citation stay as written, and the edit explains what changed and what the author should confirm.">
   </picture>
 </p>
 
-<p align="center"><sub>The same passage: unbounded polishing drops the hedges, turns 92.3% into 92% and replaces the method in [12] with “existing methods”; with the Skill the language is just as professional, all of these stay as written, and one question is raised for the author to confirm.</sub></p>
+<p align="center"><sub>The same passage: unbounded polishing adds AI clichés while dropping the hedges, turning 92.3% into 92% and replacing the method in [12] with “existing methods”; with the Skill the prose is plain and cliché-free, all of these stay as written, and one question is raised for the author to confirm.</sub></p>
 
 Grammar and fluency are rarely the problem when AI edits a paper. The real troubles are edits that **sound more professional while quietly changing the facts**, and template-heavy prose stuffed with *delve into*, *pivotal* and *paves the way*.
 
@@ -147,7 +147,7 @@ There is no need to add “don't change my data”: keeping numbers, citations a
 
 ## Examples
 
-> All examples are synthetic; people, data and citations are for demonstration only. Both edits are illustrations: “Unbounded polishing” shows common distortions or template phrasing, and “With Academic Writing Assistant” is the output expected under the Skill's rules.
+> All examples are synthetic; people, data and citations are for demonstration only. The comparisons are illustrations: “Unbounded polishing” or an AI-template draft shows common distortions and clichés, and “With Academic Writing Assistant” is the output expected under the Skill's rules.
 
 ### Humanities: one sentence from a letter, and a conjecture (history)
 
@@ -196,22 +196,25 @@ What comes with it:
 
   > This indicates a degree of cycling stability over the 5 cycles examined; stability over longer runs and the potential for industrial use remain to be verified under realistic operating conditions.
 
-### More tasks and disciplines
+### De-AI polishing: cut clichés without dropping hedges (environmental science)
 
-<details>
-<summary><strong>De-AI polishing: cut clichés without dropping hedges (environmental science)</strong></summary>
-
-**AI-template draft (synthetic example)**
+**AI-template draft**
 
 > It is worth noting that this study delves into the intricate interplay between urban green space and summer surface temperature across 18 districts. Furthermore, our findings underscore the pivotal role of tree canopy cover, which may partially reduce daytime heat islands (mean ΔT = −1.4 °C). Ultimately, this work paves the way for sustainable urban planning.
 
-**Natural scholarly revision**
+**With Academic Writing Assistant**
 
 > This study examines how urban green space relates to summer surface temperature across 18 districts. Higher tree canopy cover may partially reduce daytime heat-island intensity (mean ΔT = −1.4 °C).
 
-**What changed:** removed *It is worth noting that*, *delves into*, *intricate interplay*, *underscore the pivotal role* and the empty closing *Ultimately, this work paves the way for…*, while keeping the sample count (18 districts), value (mean ΔT = −1.4 °C) and load-bearing hedge (*may partially*) verbatim. More bilingual, multi-discipline comparisons are in [examples/de-ai-polishing.md](examples/de-ai-polishing.md).
+What comes with it:
 
-</details>
+- **De-AI / Language**: removed *It is worth noting that*, *delves into*, *intricate interplay*, *Furthermore* and *underscore the pivotal role*, replacing them with direct verbs and plain phrasing.
+- **Fidelity boundaries**: kept the sample scope (*18 districts*), value (*mean ΔT = −1.4 °C*) and load-bearing hedge (*may partially*) verbatim—no hedges dropped for punchiness, and no details invented to sound concrete.
+- **Claim (L3), your decision**: the empty closing *Ultimately, this work paves the way for sustainable urban planning* goes beyond what summer surface-temperature data from 18 districts support and is left out of the text; if a planning implication is needed, it should be stated with explicit bounds backed by the author's evidence.
+
+More bilingual, multi-discipline de-AI comparisons (engineering and materials, medicine, economics and social science, history, and red-line counterexamples) are in [examples/de-ai-polishing.md](examples/de-ai-polishing.md).
+
+### More tasks and disciplines
 
 <details>
 <summary><strong>Polishing: a correlation does not become causation (social science)</strong></summary>
