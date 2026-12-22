@@ -146,7 +146,7 @@ python3 -B scripts/install_skill.py verify --host claude --home-root "$HOME"
      ```sh
      python3 -B scripts/install_skill.py uninstall --host cursor --home-root "$HOME"
      ```
-  3. 兼容性说明：`--host cursor` 保留为弃用别名。运行 `install` 或 `update --host cursor` 时，脚本会打印迁移提示并自动安装到 `grok-build` 路径，若检测到旧 `~/.cursor/skills/` 副本会提醒清理命令，**绝不自动删除旧副本**；运行 `verify` 或 `uninstall --host cursor` 会优先核验或清理旧 `~/.cursor/skills/` 副本。
+  3. 兼容性说明：`--host cursor` 保留为弃用别名。运行 `install --host cursor` 时，脚本会打印迁移提示并重定向安装到 `grok-build` 路径（`~/.agents/skills/academic-writing-assistant`），若检测到旧 `~/.cursor/skills/` 副本会提醒清理命令，**绝不自动删除旧副本**；若仅存在旧副本且新路径尚未安装时运行 `update --host cursor`，脚本会提示先改用 `install --host grok-build` 安装到新路径，再按提示清理旧副本（当新路径已存在副本时，`update --host cursor` 会重定向更新新路径）；运行 `verify` 或 `uninstall --host cursor` 会优先核验或清理旧 `~/.cursor/skills/` 副本。
 
 - **v0.5.0 Grok Build 老用户（曾装在 `~/.grok/skills/academic-writing-assistant`）：**
   1. 发送新版安装提示词或运行 `python3 -B scripts/install_skill.py install --host grok-build --home-root "$HOME"`，在 `~/.agents/skills/` 装入 0.6.0。
@@ -207,7 +207,7 @@ python3 -B scripts/install_skill.py install --host claude --home-root "$HOME"
 python3 -B scripts/install_skill.py verify --host claude --home-root "$HOME"
 ```
 
-`--host` is one of `claude`, `codex`, `grok-build`, `opencode`, `antigravity` or `pi`. Use `update` / `uninstall` with the same options. `--host grok-build` installs into `~/.agents/skills/academic-writing-assistant` so both Grok Build Agents Window and Terminal UI load it; if you need Agents Window's **Sync Skills for Cloud Agents**, install with `--destination "$HOME/.cursor/skills/academic-writing-assistant"`. `--host cursor` remains as a deprecated alias that redirects `install`/`update` to `grok-build` and lets `verify`/`uninstall` manage an existing `~/.cursor/skills/academic-writing-assistant` copy.
+`--host` is one of `claude`, `codex`, `grok-build`, `opencode`, `antigravity` or `pi`. Use `update` / `uninstall` with the same options. `--host grok-build` installs into `~/.agents/skills/academic-writing-assistant` so both Grok Build Agents Window and Terminal UI load it; if you need Agents Window's **Sync Skills for Cloud Agents**, install with `--destination "$HOME/.cursor/skills/academic-writing-assistant"`. `--host cursor` remains as a deprecated alias: `install --host cursor` redirects to `grok-build` (and if only the legacy copy exists, `update --host cursor` prompts you to run `install --host grok-build` first), while `verify`/`uninstall --host cursor` manages an existing `~/.cursor/skills/academic-writing-assistant` copy.
 
 The installer copies only the files in the package manifest and verifies hashes before updating or removing. A copy it did not install (or one that was modified) is never overwritten; `update --backup-existing` moves it to a backup folder outside the skills directory and installs a managed copy. `verify` is read-only and confirms that every installed file matches the installation record.
 

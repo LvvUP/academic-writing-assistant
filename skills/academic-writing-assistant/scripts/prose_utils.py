@@ -14,7 +14,7 @@ CODE_ENVS = {'verbatim', 'Verbatim', 'lstlisting', 'minted', 'comment'}
 TEXT_ENVS = {'document', 'abstract', 'itemize', 'enumerate', 'description',
              'quote', 'quotation', 'center', 'flushleft', 'flushright',
              'theorem', 'lemma', 'proof', 'proposition', 'corollary', 'remark',
-             'table', 'tabular', 'figure', 'definition', 'minipage'}
+             'table', 'tabular', 'tabularx', 'figure', 'definition', 'minipage'}
 TEXT_COMMANDS = {'textbf', 'textit', 'emph', 'texttt', 'textrm', 'textsc',
                  'textsf', 'underline', 'section', 'subsection', 'subsubsection',
                  'paragraph', 'subparagraph', 'title', 'caption', 'footnote',
@@ -120,9 +120,9 @@ def mask_prose(text):
                     mask(i, stop, 'markup')
                     if env.group(1) == 'begin':
                         text_env_stack.append((name, i))
-                        if base in {'table', 'figure', 'tabular', 'minipage'}:
+                        if base in {'table', 'figure', 'tabular', 'tabularx', 'minipage'}:
                             j = stop
-                            if name == 'tabular*':
+                            if name == 'tabular*' or base == 'tabularx':
                                 while j < len(text) and text[j] in ' \t':
                                     j += 1
                                 if j < len(text) and text[j] == '{':
@@ -141,7 +141,7 @@ def mask_prose(text):
                                     mask(j, end, 'markup'); stop = j = end
                                 else:
                                     break
-                            if base in {'tabular', 'minipage'}:
+                            if base in {'tabular', 'tabularx', 'minipage'}:
                                 while j < len(text) and text[j] in ' \t':
                                     j += 1
                                 if j < len(text) and text[j] == '{':
@@ -177,6 +177,46 @@ def mask_prose(text):
                     warn(i, 'External input or executable TeX command not evaluated: ' + name)
                 if name in TEXT_COMMANDS and j < len(text) and text[j] == '{' and group_end(text, j) is None:
                     warn(j, 'Unclosed text command argument')
+                if name == 'cmidrule':
+                    last_end = j
+                    while j < len(text) and text[j] in ' \t':
+                        j += 1
+                    if j < len(text) and text[j] == '(':
+                        end = group_end(text, j, '(', ')')
+                        if end is None:
+                            warn(j, 'Unclosed command option'); end = len(text)
+                        mask(j, end, 'markup'); j = end; last_end = end
+                    while j < len(text) and text[j] in ' \t':
+                        j += 1
+                    if j < len(text) and text[j] == '{':
+                        end = group_end(text, j, '{', '}')
+                        if end is None:
+                            warn(j, 'Unclosed command argument'); end = len(text)
+                        mask(j, end, 'markup'); j = end; last_end = end
+                    i = last_end; continue
+                if name in {'multicolumn', 'multirow'}:
+                    last_end = j
+                    for _ in range(2):
+                        while j < len(text) and text[j] in ' \t':
+                            j += 1
+                        if j < len(text) and text[j] == '{':
+                            end = group_end(text, j, '{', '}')
+                            if end is None:
+                                warn(j, 'Unclosed command argument'); end = len(text)
+                            mask(j, end, 'markup'); j = end; last_end = end
+                        if name == 'multirow':
+                            while j < len(text) and text[j] in ' \t':
+                                j += 1
+                            if j < len(text) and text[j] == '[':
+                                end = group_end(text, j, '[', ']')
+                                if end is None:
+                                    warn(j, 'Unclosed command option'); end = len(text)
+                                mask(j, end, 'markup'); j = end; last_end = end
+                    while j < len(text) and text[j] in ' \t':
+                        j += 1
+                    if j < len(text) and text[j] == '{' and group_end(text, j) is None:
+                        warn(j, 'Unclosed text command argument')
+                    i = last_end; continue
                 if name in OPAQUE_COMMANDS:
                     last_end = stop
                     mandatory = 0

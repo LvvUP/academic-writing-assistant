@@ -390,7 +390,7 @@ python3 -B scripts/install_skill.py export --destination "$HOME/awa-package/acad
 | 你的情况 | 怎么升级或迁移 |
 |---|---|
 | Claude Code / Codex / OpenCode 老用户 | 再发送一次上方的[安装提示词](#快速安装) |
-| 原 Cursor 用户（已迁移至 Grok Build） | 向 Grok Build 发送新版[安装提示词](#快速安装)安装到 `~/.agents/skills/`；如需清理旧的 `~/.cursor/skills/academic-writing-assistant`，可运行 `python3 -B scripts/install_skill.py uninstall --host cursor --home-root "$HOME"`。继续使用旧参数 `--host cursor` 会提示迁移并自动安装到 `grok-build` 路径，不会自动删除旧副本 |
+| 原 Cursor 用户（已迁移至 Grok Build） | 向 Grok Build 发送新版[安装提示词](#快速安装)安装到 `~/.agents/skills/`；如需清理旧的 `~/.cursor/skills/academic-writing-assistant`，可运行 `python3 -B scripts/install_skill.py uninstall --host cursor --home-root "$HOME"`。继续使用旧参数时：`install --host cursor` 会提示迁移并重定向安装到 `grok-build` 路径（绝不自动删除旧副本）；若仅存旧副本而直接运行 `update --host cursor`，脚本会提示先改用 `install --host grok-build` 安装到新路径后再清理旧副本 |
 | v0.5.0 的 Grok Build 老用户（旧副本在 `~/.grok/skills/`） | 发送新版[安装提示词](#快速安装)将 0.6.0 装入 `~/.agents/skills/`；脚本会提示旧 `~/.grok/skills/` 副本的位置与清理命令但不自动删除。确认新副本生效后，运行 `python3 -B scripts/install_skill.py uninstall --destination "$HOME/.grok/skills/academic-writing-assistant"` 清理旧副本（请勿此时使用 `uninstall --host grok-build`，以免卸载新副本） |
 | 手动复制或用其他工具装的旧版本 | 同样发送安装提示词；旧副本会被整体移到备份文件夹（不删除），再装入新版本 |
 | WorkBuddy | 重新导出技能包（或从 Releases 下载 0.6.0 压缩包），在「已安装」中卸载旧版本后上传 |

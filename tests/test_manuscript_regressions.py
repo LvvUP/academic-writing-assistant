@@ -456,6 +456,17 @@ def test_ai_cliches_notes_preserve_domain_literal_uses():
     hits = {f['item'].lower(): f['note'] for f in audit.check_ai_cliches('The pivotal study underscores this point.')}
     assert 'pivotal trial' in hits['pivotal']
     assert "'_'" in hits['underscores']
+    assert "'show'" in hits['underscores']
+    assert "'highlight'" not in hits['underscores']
+
+
+def test_ai_cliches_catches_english_ing_participles_and_plural_game_changers():
+    text = (
+        'This paper is delving into the problem, underscoring the broader claim, '
+        'and paving the way for game-changers in imaging.'
+    )
+    items = [f['item'].lower() for f in audit.check_ai_cliches(text)]
+    assert items == ['delving into', 'underscoring', 'paving the way', 'game-changers']
 
 
 def test_ai_cliches_flags_mechanical_transition_runs_and_ignores_short_pairs():
@@ -481,6 +492,10 @@ def test_ai_cliches_flags_mechanical_transition_runs_and_ignores_short_pairs():
 
     short_pair = 'Moreover, latency dropped by 12 ms. Furthermore, memory stayed below 4 GB.'
     assert audit.check_ai_cliches(short_pair) == []
+
+    # Ordinary Chinese words starting with 此外/另外/其次 without transition punctuation must not false-positive.
+    non_transitions = '此外部验证结果稳定。另外一种方法更快。其次序为升序。'
+    assert audit.check_ai_cliches(non_transitions) == []
 
 
 def test_ai_cliches_cli_subsets_and_disclaimer_rendering():
@@ -557,3 +572,34 @@ def test_latex_table_figure_layout_args_are_masked_from_length_and_abbreviations
     assert audit.check_abbreviations(tex) == []
     length_summary = audit.check_length(tex, None, None, False)[0]['item']
     assert length_summary.startswith('4 English words'), length_summary
+
+
+def test_latex_tabularx_cmidrule_multicolumn_multirow_pass_strict_and_preserve_cell_prose():
+    tex = (
+        '\\documentclass{article}\n'
+        '\\begin{document}\n'
+        '\\begin{table}[htbp]\n'
+        '\\begin{tabularx}{\\textwidth}{lXX}\n'
+        '\\toprule\n'
+        '\\multicolumn{2}{c}{Group Header} & Score \\\\\n'
+        '\\cmidrule(lr){1-2}\n'
+        '\\multirow[t]{2}[1]{1.5cm}[1mm]{Cohort} & Alpha & 0.85 \\\\\n'
+        ' & Beta & 0.89 \\\\\n'
+        '\\bottomrule\n'
+        '\\end{tabularx}\n'
+        '\\end{table}\n'
+        '\\end{document}\n'
+    )
+    prose, warnings, _ = mask_prose(tex)
+    assert warnings == []
+    for leaked in ('htbp', 'lXX', 'lr', '1-2', '1.5cm', '1mm'):
+        assert leaked not in prose
+    for kept in ('Group Header', 'Score', 'Cohort', 'Alpha', 'Beta'):
+        assert kept in prose
+    assert audit.check_abbreviations(tex) == []
+    length_summary = audit.check_length(tex, None, None, False)[0]['item']
+    assert length_summary.startswith('8 English words'), length_summary
+    res = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
+                          '--checks', 'all', '--strict', '--json'],
+                         input=tex, capture_output=True, text=True, encoding='utf-8')
+    assert res.returncode == 0, res.stdout + res.stderr

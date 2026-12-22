@@ -150,6 +150,16 @@ def resolve_host_operation(action, host, home_root):
                 f'No legacy copy exists at {legacy_raw}; using --host {canonical} ({primary}).'
             )
             return primary, canonical, notices
+        if action == 'update' and not os.path.lexists(str(primary)) and legacy_exists:
+            notices.append(
+                f'install_skill: note: --host {host} is deprecated because Cursor merged into Grok Build '
+                f'and installs moved to ~/{HOST_PATHS[canonical]}/. '
+                f'A legacy copy exists at {legacy_raw}; run '
+                f'python3 -B scripts/install_skill.py install --host {canonical} --home-root "{home_root}" '
+                f'to install at {primary}, then remove the old copy with: '
+                f'python3 -B scripts/install_skill.py uninstall --host {host} --home-root "{home_root}"'
+            )
+            return primary, canonical, notices
         notices.append(
             f'install_skill: note: --host {host} is deprecated because Cursor merged into Grok Build; '
             f'redirecting to --host {canonical} ({primary}). Use --host {canonical} directly next time.'
@@ -175,8 +185,10 @@ def resolve_host_operation(action, host, home_root):
         if action == 'update' and not os.path.lexists(str(primary)) and os.path.lexists(str(legacy_raw)):
             notices.append(
                 f'install_skill: note: {HOST_NAMES[host]} moved from ~/{LEGACY_HOST_PATHS[host]}/ to ~/{HOST_PATHS[host]}/. '
-                f'A legacy copy exists at {legacy_raw}; run install --host {host} to install at {primary}, '
-                f'then remove the old copy with: python3 -B scripts/install_skill.py uninstall --destination "{legacy_raw}"'
+                f'A legacy copy exists at {legacy_raw}; run '
+                f'python3 -B scripts/install_skill.py install --host {host} --home-root "{home_root}" '
+                f'to install at {primary}, then remove the old copy with: '
+                f'python3 -B scripts/install_skill.py uninstall --destination "{legacy_raw}"'
             )
         elif (action in ('install', 'update') and os.path.lexists(str(legacy_raw))
               and os.path.realpath(str(legacy_raw)) != os.path.realpath(str(primary))):

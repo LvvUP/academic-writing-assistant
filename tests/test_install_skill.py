@@ -902,6 +902,14 @@ def test_grok_build_v050_legacy_copy_fallback_and_non_destructive_notice(tmp_pat
     assert json.loads(verified.stdout)['destination'] == str(legacy)
     assert '.agents/skills' in verified.stderr
 
+    # update --host grok-build when only legacy exists refuses without modifying legacy and guides install first.
+    upd_legacy = run_cli(ENTRY, 'update', '--host', 'grok-build', '--home-root', str(home), '--json', cwd=tmp_path)
+    assert upd_legacy.returncode == 1
+    upd_err = json.loads(upd_legacy.stderr)
+    assert upd_err['status'] == 'refused'
+    assert any('install --host grok-build' in n and f'uninstall --destination "{legacy}"' in n for n in upd_err['notices'])
+    assert inventory(legacy) == before
+
     # install --host grok-build writes to ~/.agents/skills/, prints explicit cleanup command, and keeps legacy.
     installed = run_cli(ENTRY, 'install', '--host', 'grok-build', '--home-root', str(home), '--json', cwd=tmp_path)
     assert installed.returncode == 0, installed.stderr
@@ -928,6 +936,14 @@ def test_cursor_host_deprecation_redirects_install_and_cleans_legacy_safely(tmp_
     # Simulate an existing managed Cursor installation.
     assert run_cli(ENTRY, 'install', '--destination', str(legacy), '--json', cwd=tmp_path).returncode == 0
     legacy_before = inventory(legacy)
+
+    # update --host cursor when only legacy exists refuses without touching legacy and guides install --host grok-build first.
+    upd_only_legacy = run_cli(ENTRY, 'update', '--host', 'cursor', '--home-root', str(home), cwd=tmp_path)
+    assert upd_only_legacy.returncode == 1
+    assert 'install --host grok-build' in upd_only_legacy.stderr
+    assert 'after verification' not in upd_only_legacy.stderr
+    assert inventory(legacy) == legacy_before
+    assert not primary.exists()
 
     # install --host cursor redirects to grok-build (~/.agents/skills) and preserves legacy with cleanup hint.
     installed = run_cli(ENTRY, 'install', '--host', 'cursor', '--home-root', str(home), '--json', cwd=tmp_path)

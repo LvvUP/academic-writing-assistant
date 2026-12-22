@@ -122,15 +122,15 @@ AI_CLICHE_PATTERNS = OrderedDict(
         (r"具有重要(?:的)?(?:指导意义|参考价值|现实意义)", "空泛意义拔高；建议改为具体贡献或适用边界。"),
         (r"焕发(?:出)?新的?(?:活力|生机)", "宣传体比喻；建议改为平实的学术描述。"),
         (r"协同发力|多维赋能|深度融合", "泛化套话组合；建议具体说明各要素的交互机制或作用。如属学科或政策专词请保留。"),
-        (r"\bdelve(?:s|d|ing)?\s+into\b", "Overused AI-style verb; replace with a direct verb such as 'examine', 'analyze', or 'investigate'."),
+        (r"\bdelv(?:e[sd]?|ing)\s+into\b", "Overused AI-style verb; replace with a direct verb such as 'examine', 'analyze', or 'investigate'."),
         (r"\btapestry\b", "Decorative metaphor; state the concrete structure or relationship instead. Keep if used literally as a domain term (e.g., textiles or art history)."),
         (r"\btestament\s+to\b", "Promotional cliché; replace with 'evidence of', 'consistent with', or state what the finding shows directly."),
-        (r"\bunderscore(?:s|d|ing)?\b", "Frequent AI-style emphasis verb; consider 'highlight', 'indicate', or state the finding plainly. Keep if referring literally to the '_' character (e.g., in code or LaTeX)."),
+        (r"\bunderscor(?:e[sd]?|ing)\b", "Frequent AI-style emphasis verb; consider 'show', 'indicate', or state the finding plainly. Keep if referring literally to the '_' character (e.g., in code or LaTeX)."),
         (r"\bpivotal\b", "Overused emphasis adjective; explain the specific causal or structural role instead. Keep if used as a clinical/regulatory term (e.g., pivotal trial or pivotal study)."),
         (r"\bparamount\b", "Inflated emphasis adjective; state why the factor matters specifically."),
         (r"\bmultifaceted\b", "Vague catch-all adjective; name the concrete dimensions or factors."),
         (r"\bintricate\b", "Often decorative; specify what makes the structure or interaction complex. Keep if describing a precise technical or art-historical feature."),
-        (r"\bpave(?:s|d|ing)?\s+the\s+way\b", "Stock closing cliché; specify what follow-up work or application becomes possible."),
+        (r"\bpav(?:e[sd]?|ing)\s+the\s+way\b", "Stock closing cliché; specify what follow-up work or application becomes possible."),
         (r"\bit\s+is\s+worth\s+noting\s+that\b", "Filler opener; cut the wrapper and state the point directly."),
         (r"\bin\s+the\s+realm\s+of\b", "Wordy AI-style phrasing; replace with 'in' or name the field directly."),
         (r"\ba\s+myriad\s+of\b", "Inflated quantifier; replace with 'many', 'several', or a concrete count."),
@@ -140,7 +140,7 @@ AI_CLICHE_PATTERNS = OrderedDict(
         (r"\bgarner(?:s|ed|ing)?\b", "Stylized AI-leaning verb; replace with 'receive', 'attract', or 'obtain'."),
         (r"\bmeticulous(?:ly)?\b", "Self-praising modifier; describe the concrete procedure or quality-control steps instead."),
         (r"\bever[- ]evolving\b", "Stock filler modifier; cut or name the specific change and timeframe."),
-        (r"\bgame[- ]chang(?:er|ing)\b", "Hype phrase; state the concrete capability or measured gain."),
+        (r"\bgame[- ]chang(?:ers?|ing)\b", "Hype phrase; state the concrete capability or measured gain."),
         (r"\bunleash(?:es|ed|ing)?\b", "Promotional metaphor; use a plain academic verb."),
         (r"\b(?:evolving|changing|broader|current|rapidly\s+changing|research|academic|technological|competitive)\s+landscape\b", "Metaphorical cliché; name the specific field, literature, or setting. Keep if 'landscape' is a literal domain term (e.g., ecology, energy/fitness landscape)."),
     )
@@ -153,8 +153,8 @@ MECHANICAL_TRANSITION_RE = re.compile(
     r"Therefore|Thus|Hence|Nevertheless|Nonetheless|Notably|Importantly|"
     r"In\s+conclusion|In\s+summary)(?=\s*[,;:]|\s+\S)"
     r"|Overall(?=\s*,)"
-    r"|(?:此外|另外|其次|再者|与此同时|值得注意的是|综上所述|总而言之)"
-    r"|(?:因此|因而|从而|然而|总之)(?=[，,、：\s])"
+    r"|(?:与此同时|值得注意的是|综上所述|总而言之)"
+    r"|(?:此外|另外|其次|再者|因此|因而|从而|然而|总之)(?=[，,、：\s])"
     r")",
     re.IGNORECASE,
 )
