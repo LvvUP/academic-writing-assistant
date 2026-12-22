@@ -154,7 +154,7 @@ MECHANICAL_TRANSITION_RE = re.compile(
     r"In\s+conclusion|In\s+summary)(?=\s*[,;:]|\s+\S)"
     r"|Overall(?=\s*,)"
     r"|(?:与此同时|值得注意的是|综上所述|总而言之)"
-    r"|(?:此外|另外|其次|再者|因此|因而|从而|然而|总之)(?=[，,、：\s])"
+    r"|(?:首先|其次|此外|另外|再者|最后|因此|因而|从而|然而|总之)(?=[，,、：\s])"
     r")",
     re.IGNORECASE,
 )
@@ -481,9 +481,10 @@ def check_ai_cliches(text: str) -> List[Dict]:
     prose = strip_markup(text)
     findings: List[Dict] = []
 
+    raw_cliches: List[Dict] = []
     for pattern, guidance in AI_CLICHE_PATTERNS.items():
         for match in re.finditer(pattern, prose, re.IGNORECASE):
-            findings.append(
+            raw_cliches.append(
                 {
                     "type": "ai_cliche",
                     "item": text[match.start():match.end()],
@@ -492,7 +493,13 @@ def check_ai_cliches(text: str) -> List[Dict]:
                 }
             )
 
-    findings.sort(key=lambda item: (item["start"], item["end"]))
+    raw_cliches.sort(key=lambda item: (item["start"], -(item["end"] - item["start"])))
+    last_end = -1
+    for item in raw_cliches:
+        if item["start"] < last_end:
+            continue
+        findings.append(item)
+        last_end = item["end"]
 
     # Mechanical transition rhythm hints: >=3 consecutive sentences within a
     # paragraph, or >=3 consecutive paragraphs starting with stock transitions.

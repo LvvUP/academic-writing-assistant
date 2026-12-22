@@ -493,9 +493,24 @@ def test_ai_cliches_flags_mechanical_transition_runs_and_ignores_short_pairs():
     short_pair = 'Moreover, latency dropped by 12 ms. Furthermore, memory stayed below 4 GB.'
     assert audit.check_ai_cliches(short_pair) == []
 
-    # Ordinary Chinese words starting with 此外/另外/其次 without transition punctuation must not false-positive.
-    non_transitions = '此外部验证结果稳定。另外一种方法更快。其次序为升序。'
+    # Ordinary Chinese words starting with 此外/另外/其次/首先/最后 without transition punctuation must not false-positive.
+    non_transitions = '首先考虑边界条件。此外部验证结果稳定。另外一种方法更快。其次序为升序。最后一步是校准。'
     assert audit.check_ai_cliches(non_transitions) == []
+
+    # Full Chinese 首先/其次/此外/最后 chains (>=3) trigger; normal 2-step pairs stay quiet.
+    zh_chain_3 = '首先，我们收集了三个站点的样本。其次，对缺失值进行了插补。最后，比较了不同分组的均值。'
+    zh_chain_4 = '首先，收集样本。其次，清洗数据。此外，检验稳健性。最后，汇总结果。'
+    zh_pair = '首先，收集样本。最后，汇总结果。'
+    hits_3 = [f for f in audit.check_ai_cliches(zh_chain_3) if f['type'] == 'mechanical_transition_sentences']
+    hits_4 = [f for f in audit.check_ai_cliches(zh_chain_4) if f['type'] == 'mechanical_transition_sentences']
+    assert len(hits_3) == 1 and '3 consecutive sentences' in hits_3[0]['item']
+    assert len(hits_4) == 1 and '4 consecutive sentences' in hits_4[0]['item']
+    assert audit.check_ai_cliches(zh_pair) == []
+
+
+def test_ai_cliches_deduplicates_overlapping_matches():
+    findings = audit.check_ai_cliches('该机制实现了多维赋能。')
+    assert [f['item'] for f in findings] == ['多维赋能']
 
 
 def test_ai_cliches_cli_subsets_and_disclaimer_rendering():
@@ -599,6 +614,35 @@ def test_latex_tabularx_cmidrule_multicolumn_multirow_pass_strict_and_preserve_c
     assert audit.check_abbreviations(tex) == []
     length_summary = audit.check_length(tex, None, None, False)[0]['item']
     assert length_summary.startswith('8 English words'), length_summary
+    res = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
+                          '--checks', 'all', '--strict', '--json'],
+                         input=tex, capture_output=True, text=True, encoding='utf-8')
+    assert res.returncode == 0, res.stdout + res.stderr
+
+
+def test_latex_command_optional_arguments_are_not_rescanned():
+    tex = (
+        '\\documentclass{article}\n'
+        '\\begin{document}\n'
+        '\\section[Overview of $x_1$]{Overview of $x_1$}\n'
+        '\\begin{table}\n'
+        '\\caption[Effect of \\mycustommacro]{Full caption text.}\n'
+        '\\begin{tabular}{lc}\n'
+        '\\midrule[\\heavyrulewidth]\n'
+        'Method & Score \\\\\n'
+        '\\end{tabular}\n'
+        '\\end{table}\n'
+        '\\end{document}\n'
+    )
+    _, warnings, excluded = mask_prose(tex)
+    assert warnings == []
+    math_spans = [tex[s['start']:s['end']] for s in excluded if s['kind'] == 'math']
+    assert math_spans == ['$x_1$']
+
+    # Optional short title math must not leak as statistical evidence into check_claims.
+    claim_tex = '\\section[Summary $p < 0.05$]{Main results}\nOur method significantly improves accuracy.\n'
+    assert len(significance(claim_tex)) == 1
+
     res = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'manuscript_audit.py'),
                           '--checks', 'all', '--strict', '--json'],
                          input=tex, capture_output=True, text=True, encoding='utf-8')

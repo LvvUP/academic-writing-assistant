@@ -165,20 +165,20 @@ def mask_prose(text):
                         warn(i, 'Unclosed inline verbatim'); end = len(text) - 1
                     mask(i, end + 1, 'code'); i = end + 1; continue
                 mask(i, stop, 'markup')
-                j = stop
+                j = stop; opt_end = stop
                 while j < len(text) and text[j] in ' \t':
                     j += 1
                 if j < len(text) and text[j] == '[':
                     end = group_end(text, j, '[', ']')
                     if end is None:
                         warn(j, 'Unclosed command option'); end = len(text)
-                    mask(j, end, 'markup'); j = end
+                    mask(j, end, 'markup'); j = end; opt_end = end
                 if name in {'input', 'include', 'def', 'let', 'write', 'write18', 'special'}:
                     warn(i, 'External input or executable TeX command not evaluated: ' + name)
                 if name in TEXT_COMMANDS and j < len(text) and text[j] == '{' and group_end(text, j) is None:
                     warn(j, 'Unclosed text command argument')
                 if name == 'cmidrule':
-                    last_end = j
+                    last_end = opt_end
                     while j < len(text) and text[j] in ' \t':
                         j += 1
                     if j < len(text) and text[j] == '(':
@@ -195,7 +195,7 @@ def mask_prose(text):
                         mask(j, end, 'markup'); j = end; last_end = end
                     i = last_end; continue
                 if name in {'multicolumn', 'multirow'}:
-                    last_end = j
+                    last_end = opt_end
                     for _ in range(2):
                         while j < len(text) and text[j] in ' \t':
                             j += 1
@@ -218,7 +218,7 @@ def mask_prose(text):
                         warn(j, 'Unclosed text command argument')
                     i = last_end; continue
                 if name in OPAQUE_COMMANDS:
-                    last_end = stop
+                    last_end = opt_end
                     mandatory = 0
                     arity = 2 if name in {'newcommand', 'renewcommand', 'providecommand'} else 1
                     while j < len(text):
@@ -240,7 +240,7 @@ def mask_prose(text):
                                                 'hline', 'toprule', 'midrule', 'bottomrule',
                                                 'linewidth', 'textwidth', 'columnwidth'}:
                     warn(i, 'Command not expanded; arguments treated as source text: ' + name)
-                i = stop; continue
+                i = opt_end; continue
             if i + 1 < len(text) and text[i + 1] in '%&_#$ {}':
                 mask(i, i + 1, 'markup'); i += 2; continue
             mask(i, min(i + 2, len(text)), 'markup'); i += 2; continue
