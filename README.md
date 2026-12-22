@@ -29,11 +29,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/fidelity-contract.zh.dark.svg">
-    <img src="assets/readme/fidelity-contract.zh.svg" width="100%" alt="同一段口语化的论文原文，两种改法。没有约束的润色读起来更专业，却删掉了“可能”“部分场景”，把 92.3% 写成 92%，还把比较对象从文献 [12] 换成了“现有方法”。使用 Academic Writing Assistant 时，语言同样变得专业，限定词、数值和引用原样保留，并说明改了什么、还需要作者确认什么。">
+    <img src="assets/readme/fidelity-contract.zh.svg" width="100%" alt="同一段口语化的论文原文，两种改法。没有约束的润色满屏 AI 套话（如“值得注意的是”“奠定了坚实基础”），还删掉了“可能”“部分场景”，把 92.3% 改成 92%，把比较对象从文献 [12] 换成了“现有方法”。使用 Academic Writing Assistant 时，表达平实克制、无机器腔，限定词、数值和引用原样保留，并说明改了什么、还需要作者确认什么。">
   </picture>
 </p>
 
-<p align="center"><sub>同一段原文：没有约束的润色删掉了限定词，把 92.3% 写成 92%，把文献 [12] 换成了“现有方法”；使用 Skill 时语言同样专业，这些内容原样保留，并提出一个待确认的问题。</sub></p>
+<p align="center"><sub>同一段原文：没有约束的润色满屏 AI 套话，还把限定词删了，92.3% 改成 92%，文献 [12] 换成“现有方法”；使用 Skill 时表达平实克制，这些内容原样保留，并提出一个待确认的问题。</sub></p>
 
 用 AI 改论文，语法和流畅度往往不是问题。真正麻烦的是两种现象：一种是**读起来更专业、却悄悄改变了事实**；另一种是满篇“值得注意的是”“赋能”“奠定了坚实基础”式的模板腔，一眼就能看出机器味。
 
@@ -147,7 +147,7 @@ python3 -B scripts/install_skill.py export --destination "$HOME/awa-package/acad
 
 ## 效果示例
 
-> 以下均为合成示例，人物、数据与引用仅用于演示。两种改法都是示意：“没有约束的润色”展示常见的失真或机器味，“使用 Academic Writing Assistant”是按 Skill 规则写出的预期输出。
+> 以下均为合成示例，人物、数据与引用仅用于演示。对照均为示意：“没有约束的润色”或 AI 模板初稿展示常见的失真与机器味，“使用 Academic Writing Assistant”是按 Skill 规则写出的预期输出。
 
 ### 文科示例：书信里的一句话和一个推测（历史学）
 
@@ -196,22 +196,25 @@ python3 -B scripts/install_skill.py export --destination "$HOME/awa-package/acad
 
   > 这表明该催化剂在所考察的 5 次循环内具有一定的循环稳定性；更长周期下的稳定性及工业应用潜力，有待在实际工况下进一步验证。
 
-### 更多任务与学科
+### 去 AI 味示例：删套话不删限定词（环境科学 / 英文摘要）
 
-<details>
-<summary><strong>去 AI 味润色：删套话不删限定词（环境科学 / 英文摘要）</strong></summary>
-
-**带明显 AI 模板腔的初稿（合成示例）**
+**带明显 AI 模板腔的初稿**
 
 > It is worth noting that this study delves into the intricate interplay between urban green space and summer surface temperature across 18 districts. Furthermore, our findings underscore the pivotal role of tree canopy cover, which may partially reduce daytime heat islands (mean ΔT = −1.4 °C). Ultimately, this work paves the way for sustainable urban planning.
 
-**去 AI 味改写后**
+**使用 Academic Writing Assistant**
 
 > This study examines how urban green space relates to summer surface temperature across 18 districts. Higher tree canopy cover may partially reduce daytime heat-island intensity (mean ΔT = −1.4 °C).
 
-**改了什么：** 去掉 `It is worth noting that`、`delves into`、`intricate interplay`、`underscore the pivotal role` 和段尾空洞拔高 `Ultimately, this work paves the way for...`；样本数（18 districts）、数值（mean ΔT = −1.4 °C）与承重限定词（`may partially`）原样保留。更多中英文多学科对照见 [examples/de-ai-polishing.md](examples/de-ai-polishing.md)。
+同时给出的说明：
 
-</details>
+- **去 AI 味 / 语言**：去掉 `It is worth noting that`、`delves into`、`intricate interplay`、`Furthermore`、`underscore the pivotal role` 等高频套话，改用直白动词和自然衔接。
+- **保真边界**：样本范围（`18 districts`）、数值（`mean ΔT = −1.4 °C`）与承重限定词（`may partially`）原样保留，不为了“干脆”而删掉限定词，也不虚构原文没有的数据细节。
+- **主张（L3），由你决定**：段尾空洞拔高 `Ultimately, this work paves the way for sustainable urban planning.` 超出 18 个区夏季地表温度观测能直接支持的范围，未写入正文；若确需保留政策含义，需基于作者提供的依据改为限定表述。
+
+更多中英文多学科去 AI 味对照（工程材料、医学、经管社科、历史学及保真反例）见 [examples/de-ai-polishing.md](examples/de-ai-polishing.md)。
+
+### 更多任务与学科
 
 <details>
 <summary><strong>论文润色：相关不写成因果（社会科学）</strong></summary>
